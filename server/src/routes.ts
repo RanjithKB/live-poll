@@ -1,5 +1,7 @@
 import { Hono } from "hono";
+import { streamSSE } from "hono/streaming";
 import { z } from "zod";
+import { publish, subscribe } from "./events";
 import { createPoll, deletePoll, getPoll, listPolls, updatePoll, vote } from "./polls";
 
 export const pollRoutes = new Hono();
@@ -35,7 +37,10 @@ pollRoutes.post("/polls", async (c) => {
 pollRoutes.post("/options/:id{[0-9]+}/vote", async (c) => {
   const pollId = await vote(Number(c.req.param("id")));
   if (pollId === null) return c.json({ error: "Option not found" }, 404);
-  return c.json(await getPoll(pollId));
+
+  const poll = await getPoll(pollId);
+  publish(pollId, "update", poll); // tell everyone watching this poll
+  return c.json(poll);
 });
 
 // What an edit must look like: just a new question.
@@ -58,4 +63,29 @@ pollRoutes.delete("/polls/:id{[0-9]+}", async (c) => {
   const deleted = await deletePoll(Number(c.req.param("id")));
   if (!deleted) return c.json({ error: "Poll not found" }, 404);
   return c.json({ ok: true });
+});
+
+// LIVE: Server-Sent Events. The browser keeps this request open,
+// and we write an event down it every time the poll changes.
+pollRoutes.get("/polls/:id{[0-9]+}/stream", async (c) => {
+  const id = Number(c.req.param("id"));
+  const poll = await getPoll(id);
+  if (!poll) return c.json({ error: "Poll not found" }, 404);
+
+  return streamSSE(c, async (stream) => {
+    // 1. Send the current counts straight away.
+    await stream.writeSSE({ event: "update", data: JSON.stringify(poll) });
+
+    // 2. Then forward every event published for this poll.
+    const unsubscribe = subscribe(id, (event, data) => {
+      stream.writeSSE({ event, data: JSON.stringify(data) });
+    });
+    stream.onAbort(unsubscribe); // tab closed: stop sending
+
+    // 3. Keep the connection open. A ping every 15s stops proxies from closing it.
+    while (!stream.aborted) {
+      await stream.sleep(15_000);
+      await stream.write(": ping\n\n");
+    }
+  });
 });
