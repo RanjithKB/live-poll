@@ -12,9 +12,11 @@ export function subscribe(pollId: number, listener: Listener) {
   const listeners = channels.get(pollId) ?? new Set<Listener>();
   listeners.add(listener);
   channels.set(pollId, listeners);
+  publish(pollId, "viewers", listeners.size); // one more person watching
 
   return function unsubscribe() {
     listeners.delete(listener);
+    publish(pollId, "viewers", listeners.size); // one fewer
   };
 }
 

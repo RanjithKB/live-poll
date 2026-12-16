@@ -9,6 +9,7 @@ export function useLivePoll(id: number) {
   const queryClient = useQueryClient();
   const [connected, setConnected] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [viewers, setViewers] = useState(0);
 
   useEffect(() => {
     // EventSource is built into every browser and reconnects by itself.
@@ -18,6 +19,7 @@ export function useLivePoll(id: number) {
     source.addEventListener("update", (e) => {
       queryClient.setQueryData(["poll", id], JSON.parse(e.data) as Poll);
     });
+    source.addEventListener("viewers", (e) => setViewers(JSON.parse(e.data)));
     source.addEventListener("deleted", () => {
       setDeleted(true);
       source.close(); // nothing more will come for this poll
@@ -26,5 +28,5 @@ export function useLivePoll(id: number) {
     return () => source.close(); // leaving the page closes the connection
   }, [id, queryClient]);
 
-  return { connected, deleted };
+  return { connected, deleted, viewers };
 }

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
   const queryClient = useQueryClient();
   const { data: poll, isPending, error } = useQuery({ queryKey: ["poll", id], queryFn: () => api.getPoll(id) });
-  const { connected, deleted } = useLivePoll(id); // live updates from the server
+  const { connected, deleted, viewers } = useLivePoll(id); // live updates from the server
 
   // useMutation: send a change to the server. The server answers a vote
   // with the new counts, so we put them straight into the cache.
@@ -113,7 +113,7 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
       </ul>
       <p className="mt-4 flex items-center gap-2 text-sm text-slate-500">
         <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500" : "bg-slate-300"}`} />
-        {connected ? "Live" : "Connecting..."} · {total} {total === 1 ? "vote" : "votes"}
+        {connected ? "Live" : "Connecting..."} · {total} {total === 1 ? "vote" : "votes"} · {viewers} watching
       </p>
     </Card>
   );
