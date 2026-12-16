@@ -1,0 +1,32 @@
+import { Hono } from "hono";
+import { z } from "zod";
+import { createPoll, getPoll, listPolls } from "./polls";
+
+export const pollRoutes = new Hono();
+
+// What a new poll must look like. Zod checks the data and explains what is wrong.
+const NewPoll = z.object({
+  question: z.string().trim().min(3).max(200),
+  options: z.array(z.string().trim().min(1).max(80)).min(2).max(6),
+});
+
+// READ all
+pollRoutes.get("/polls", async (c) => {
+  return c.json(await listPolls());
+});
+
+// READ one. {[0-9]+} means ":id" only matches numbers: /polls/abc is a 404.
+pollRoutes.get("/polls/:id{[0-9]+}", async (c) => {
+  const poll = await getPoll(Number(c.req.param("id")));
+  if (!poll) return c.json({ error: "Poll not found" }, 404);
+  return c.json(poll);
+});
+
+// CREATE
+pollRoutes.post("/polls", async (c) => {
+  const result = NewPoll.safeParse(await c.req.json());
+  if (!result.success) return c.json({ error: z.prettifyError(result.error) }, 400);
+
+  const poll = await createPoll(result.data.question, result.data.options);
+  return c.json(await getPoll(poll.id), 201);
+});
