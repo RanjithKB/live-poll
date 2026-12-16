@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CreatePoll } from "@/components/CreatePoll";
 import { PollList } from "@/components/PollList";
 import { PollView } from "@/components/PollView";
 
@@ -26,7 +27,14 @@ export default function App() {
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6">
       <h1 className="text-3xl font-bold">Live Poll</h1>
-      {pollId ? <PollView key={pollId} id={pollId} onBack={() => openPoll(null)} /> : <PollList onOpen={openPoll} />}
+      {pollId ? (
+        <PollView key={pollId} id={pollId} onBack={() => openPoll(null)} />
+      ) : (
+        <>
+          <CreatePoll onCreated={openPoll} />
+          <PollList onOpen={openPoll} />
+        </>
+      )}
     </main>
   );
 }
