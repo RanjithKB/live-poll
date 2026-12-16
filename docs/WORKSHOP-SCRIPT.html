@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop script: hour by hour</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --paper: #ffffff; --ink: #1f1e1c; --quiet: #5e5c57; --rule: #e6e3dc;
+    --axis: #b3afa5; --accent: #2f6fdc; --accent-tint: #e8f0fc; --code-bg: #f3f1ec;
+    --add-bg: #e3f5e6; --add-ink: #1a6b2c; --del-bg: #fbe6e4; --del-ink: #a3261b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1b19; --paper: #242321; --ink: #ecebe7; --quiet: #a9a69f; --rule: #3a3935;
+      --axis: #6f6c66; --accent: #6b9cf0; --accent-tint: #23324a; --code-bg: #2e2d2a;
+      --add-bg: #1f3a25; --add-ink: #9be0aa; --del-bg: #43211e; --del-ink: #f2a59c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 860px; margin: 40px auto; padding: 48px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 12px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; margin: 2.6em 0 0.5em; padding-top: 0.6em; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
+  p, li { margin: 0.5em 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 0.88em/1.45 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code-bg);
+    padding: 0.1em 0.35em; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 0.84em; }
+  pre.diff code span { display: block; padding: 0 6px; margin: 0 -6px; white-space: pre; }
+  pre.diff .add { background: var(--add-bg); color: var(--add-ink); }
+  pre.diff .del { background: var(--del-bg); color: var(--del-ink); }
+  pre.diff .gap { color: var(--quiet); }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--rule); }
+  th { background: var(--code-bg); font-weight: 600; }
+  ul:has(> li > input[type=checkbox]) { list-style: none; padding-left: 0.4em; }
+  figure.diagram { margin: 1.5em 0; }
+  figure.diagram svg { width: 100%; height: auto; display: block; }
+  nav.toc { background: var(--code-bg); border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0.4em 0 0; columns: 2; column-gap: 24px; }
+  nav.toc li { margin: 0.2em 0; break-inside: avoid; }
+  @media (max-width: 720px) { main { margin: 0; padding: 24px 18px; border: 0; border-radius: 0; } nav.toc ol { columns: 1; } }
+  @media print { body { background: #fff; } main { border: 0; margin: 0; padding: 0; max-width: none; } h2 { break-before: page; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Workshop script: hour by hour</h1>
+<p>The trainer's plan for the 2-day workshop at MITE, Dec 21–22, 2026: what to say, what to type, and what everyone should see after each step.</p>
+<p>Times assume 9:30–12:30 and 1:30–4:30 each day, with a 15-minute tea break in each half. Shift them if the college timetable differs.</p>
+<nav class="toc"><strong>Contents</strong><ol><li><a href="#how-to-use-this-script">How to use this script</a></li><li><a href="#day-1-morning-tooling-9-30-12-30">Day 1 morning: tooling (9:30–12:30)</a></li><li><a href="#day-1-afternoon-the-database-1-30-4-30">Day 1 afternoon: the database (1:30–4:30)</a></li><li><a href="#day-2-morning-crud-on-the-page-9-30-12-30">Day 2 morning: CRUD on the page (9:30–12:30)</a></li><li><a href="#day-2-afternoon-real-time-1-30-4-30">Day 2 afternoon: real time (1:30–4:30)</a></li></ol></nav>
+<h2 id="how-to-use-this-script">How to use this script</h2>
+<ul>
+<li><strong>Every step is one commit on GitHub.</strong> The code under <strong>Type</strong> is exactly that commit's change, so what you rehearse is exactly what is in the repo. On GitHub, open the branch's commit list to see the same change with colours.</li>
+<li><strong>New files</strong> are shown whole. <strong>Changed files</strong> are shown as a diff: type the lines starting with <code>+</code>, delete the lines starting with <code>-</code>, and leave the others as they are.</li>
+<li><strong>You type; students type along.</strong> Keep your editor zoomed (Ctrl + = twice) and go one block at a time. Say what a line does before you type it, not after.</li>
+<li><strong>Every step ends with a Check</strong> that everyone can see in the browser or terminal. Wait for most hands to go up before moving on. Student helpers walk the rows.</li>
+<li><strong>Exercises</strong> (marked as such) are for students to try alone first. The code shown is the solution: reveal it at the end.</li>
+</ul>
+<h3 id="rehearsal-on-your-own-pc">Rehearsal on your own PC</h3>
+<p>Work through each session in order on a fresh copy:</p>
+<pre><code class="language-bash">git checkout step-0-start        # or the start of the session you are rehearsing
+bun install                      # packages differ between checkpoints
+bun run dev
+</code></pre>
+<p>Type every step from this script. When a session is done, compare with the checkpoint: <code>git diff step-1-setup</code> should show nothing (or only your own comments).</p>
+<h3 id="the-catch-up-routine-start-of-every-session">The catch-up routine (start of every session)</h3>
+<p>Say: &quot;Everyone, let's all start from the same code.&quot; Students who are behind, or whose code is broken, run:</p>
+<pre><code class="language-bash"># Ctrl+C to stop the app, then:
+git add -A &amp;&amp; git commit -m &quot;My work&quot;   # optional: keeps their work in git
+git checkout step-1-setup               # the checkpoint for the session that just ended
+bun install                             # packages differ between checkpoints
+bun run db:setup                        # from step 2 on
+bun run dev
+</code></pre>
+<h3 id="before-day-1">Before Day 1</h3>
+<ul>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Your own Codespace on <code>main</code> is open and <code>bun run dev</code> is running. In the <strong>Ports</strong> tab, right-click port 5173 → <strong>Port visibility → Public</strong>, and put that address on a slide as a QR code. This is the live demo.</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>A second Codespace (or your laptop) on <code>step-0-start</code> for typing along.</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>A slide with the student link as a QR code: https://codespaces.new/RanjithKB/live-poll?ref=step-0-start</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>This script open on a second screen or printed.</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>The cheat sheet (<code>docs/CHEAT-SHEET.html</code>) printed or shared, one per student pair.</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled>Lab fallback: the workshop folder, with <code>node_modules</code>, on the shared drive.</li>
+</ul>
+<h2 id="day-1-morning-tooling-9-30-12-30">Day 1 morning: tooling (9:30–12:30)</h2>
+<p><strong>Goal:</strong> everyone's page shows &quot;The API is up&quot;. Checkpoint: <code>step-1-setup</code>.</p>
+<table>
+<thead>
+<tr><th>Time</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>9:30–9:35</td><td>Students start creating their Codespace (it builds while you talk)</td></tr>
+<tr><td>9:35–10:00</td><td>Welcome. Live demo of the finished app: students vote from their phones</td></tr>
+<tr><td>10:00–10:20</td><td>Tour of the tools and the project. Everyone on <code>step-0-start</code>, <code>bun run dev</code></td></tr>
+<tr><td>10:20–10:35</td><td>1.1 Health check route</td></tr>
+<tr><td>10:35–10:50</td><td>1.2 Logger middleware, and <code>bun --watch</code></td></tr>
+<tr><td>10:50–11:05</td><td>Tea break</td></tr>
+<tr><td>11:05–11:45</td><td>1.3 API status on the page with React Query, then a Tailwind change</td></tr>
+<tr><td>11:45–12:20</td><td>Exercise 1.4: greet by name</td></tr>
+<tr><td>12:20–12:30</td><td>Recap. Catch-up to <code>step-1-setup</code></td></tr>
+</tbody>
+</table>
+<h3 id="9-30-start-the-codespaces-then-the-demo">9:30 Start the Codespaces, then the demo</h3>
+<p>Put up the student link as a QR code: https://codespaces.new/RanjithKB/live-poll?ref=step-0-start</p>
+<p>Say: &quot;Open this link and click <strong>Create codespace</strong>. It takes a few minutes, so leave it building while I show you what we are making.&quot;</p>
+<p>Show the finished app on the projector. Put up the QR code; students vote on their phones and the bars move live. Point at the &quot;watching&quot; count. Say: &quot;By tomorrow evening you will have built all of this.&quot;</p>
+<h3 id="10-00-tour-and-first-run">10:00 Tour and first run</h3>
+<p>Say, with the architecture diagram on screen (see <code>LIVE-POLL-FROM-SCRATCH</code>, section 1): browser → Vite → Hono on Bun → Postgres. One sentence for each of Bun, Hono, React, Tailwind. Mention two more that arrive on Day 1 afternoon: Drizzle (talks to the database) and Zod (checks the data people send us).</p>
+<p>Everyone types in the Codespace terminal:</p>
+<pre><code class="language-bash">bun run dev
+</code></pre>
+<p>The link already opened the codespace on <code>step-0-start</code>. If a student's terminal prompt shows <code>main</code> (they used the <strong>Code</strong> button), they run <code>git checkout step-0-start</code> and <code>bun install</code> first.</p>
+<p>Walk through the starter: <code>server/src/index.ts</code> (the whole server is one object), <code>server/src/app.ts</code> (one route), <code>web/src/App.tsx</code> (one heading), <code>web/src/components/ui/</code> (ready-made building blocks they own).</p>
+<p><strong>Check:</strong> the 5173 tab shows &quot;Live Poll&quot;. http://localhost:5173/api shows &quot;Hello from Hono!&quot;.</p>
+<h3 id="10-20-step-1-1-health-check-route">10:20 Step 1.1: health check route</h3>
+<p>Say: &quot;An API answers with data, not pages. JSON is the format. A route is a method, a path, and a function that returns a response.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>server/src/app.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> // The Hono app: every API route will live here.</span><span class="ctx"> export const app = new Hono();</span><span class="ctx"> </span><span class="del">-app.get(&quot;/api&quot;, (c) =&gt; c.text(&quot;Hello from Hono!&quot;));</span><span class="add">+// A route = a method + a path + a function that returns a response.</span><span class="add">+app.get(&quot;/api/health&quot;, (c) =&gt; c.json({ ok: true, time: new Date().toISOString() }));</span></code></pre>
+<p><strong>Check:</strong> open <code>/api/health</code> in the browser: <code>{&quot;ok&quot;:true,&quot;time&quot;:&quot;...&quot;}</code>.</p>
+<h3 id="10-35-step-1-2-log-every-request">10:35 Step 1.2: log every request</h3>
+<p>Say: &quot;Middleware runs for every request, before the route. The logger prints each request in the terminal.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>server/src/app.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { Hono } from &quot;hono&quot;;</span><span class="add">+import { logger } from &quot;hono/logger&quot;;</span><span class="ctx"> </span><span class="ctx"> // The Hono app: every API route will live here.</span><span class="ctx"> export const app = new Hono();</span><span class="ctx"> </span><span class="add">+// Middleware: runs for every request and prints it in the terminal.</span><span class="add">+app.use(logger());</span><span class="add">+</span><span class="ctx"> // A route = a method + a path + a function that returns a response.</span><span class="ctx"> app.get(&quot;/api/health&quot;, (c) =&gt; c.json({ ok: true, time: new Date().toISOString() }));</span></code></pre>
+<p><strong>Check:</strong> refresh <code>/api/health</code> and watch the terminal print <code>&lt;-- GET /api/health</code> and <code>--&gt; GET /api/health 200</code>.</p>
+<p>Demo <code>bun --watch</code>: change <code>ok: true</code> to <code>ok: &quot;yes&quot;</code>, save, refresh. The server restarted by itself. Change it back.</p>
+<h3 id="11-05-step-1-3-the-api-status-on-the-page">11:05 Step 1.3: the API status on the page</h3>
+<p>Say: &quot;React Query fetches data for a component, keeps it in a cache, and tells us when it is loading or has failed. We set it up once in <code>main.tsx</code>.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>web/src/App.tsx</code>:</p>
+<pre class="diff"><code><span class="add">+import { useQuery } from &quot;@tanstack/react-query&quot;;</span><span class="add">+import { Card, CardTitle } from &quot;@/components/ui/card&quot;;</span><span class="add">+</span><span class="ctx"> export default function App() {</span><span class="add">+  // useQuery: fetch the data, cache it, and tell us when it is loading or failed.</span><span class="add">+  const health = useQuery({</span><span class="add">+    queryKey: [&quot;health&quot;],</span><span class="add">+    queryFn: () =&gt; fetch(&quot;/api/health&quot;).then((res) =&gt; res.json()),</span><span class="add">+  });</span><span class="add">+</span><span class="ctx">   return (</span><span class="ctx">     &lt;main className=&quot;mx-auto max-w-2xl space-y-6 p-6&quot;&gt;</span><span class="ctx">       &lt;h1 className=&quot;text-3xl font-bold&quot;&gt;Live Poll&lt;/h1&gt;</span><span class="del">-      &lt;p className=&quot;text-slate-500&quot;&gt;Votes will appear here, live. Let's build it.&lt;/p&gt;</span><span class="add">+      &lt;Card&gt;</span><span class="add">+        &lt;CardTitle&gt;API status&lt;/CardTitle&gt;</span><span class="add">+        {health.isPending &amp;&amp; &lt;p className=&quot;text-slate-500&quot;&gt;Checking...&lt;/p&gt;}</span><span class="add">+        {health.error &amp;&amp; &lt;p className=&quot;text-red-600&quot;&gt;The API is down&lt;/p&gt;}</span><span class="add">+        {health.data &amp;&amp; &lt;p className=&quot;text-emerald-600&quot;&gt;The API is up · {health.data.time}&lt;/p&gt;}</span><span class="add">+      &lt;/Card&gt;</span><span class="ctx">     &lt;/main&gt;</span><span class="ctx">   );</span><span class="ctx"> }</span></code></pre>
+<p>Change <code>web/src/main.tsx</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { StrictMode } from &quot;react&quot;;</span><span class="ctx"> import { createRoot } from &quot;react-dom/client&quot;;</span><span class="add">+import { QueryClient, QueryClientProvider } from &quot;@tanstack/react-query&quot;;</span><span class="ctx"> import App from &quot;./App&quot;;</span><span class="ctx"> import &quot;./index.css&quot;;</span><span class="ctx"> </span><span class="add">+// React Query keeps a cache of data from the server, shared by every component.</span><span class="add">+const queryClient = new QueryClient();</span><span class="add">+</span><span class="ctx"> createRoot(document.getElementById(&quot;root&quot;)!).render(</span><span class="ctx">   &lt;StrictMode&gt;</span><span class="del">-    &lt;App /&gt;</span><span class="add">+    &lt;QueryClientProvider client={queryClient}&gt;</span><span class="add">+      &lt;App /&gt;</span><span class="add">+    &lt;/QueryClientProvider&gt;</span><span class="ctx">   &lt;/StrictMode&gt;,</span><span class="ctx"> );</span></code></pre>
+<p><strong>Check:</strong> the page shows a card &quot;The API is up · <time>&quot;. Stop the server in the terminal (Ctrl+C) and refresh: &quot;The API is down&quot;. Start it again.</p>
+<p>Tailwind demo: in <code>App.tsx</code>, change <code>text-3xl</code> to <code>text-5xl</code> and <code>text-emerald-600</code> to <code>text-blue-600</code>. Save: the page updates without a refresh. Change them back.</p>
+<h3 id="11-45-exercise-1-4-greet-by-name">11:45 Exercise 1.4: greet by name</h3>
+<p>Give the task: &quot;Add a route <code>GET /api/hello/:name</code> that answers <code>{ &quot;message&quot;: &quot;Hello &lt;name&gt;&quot; }</code>. Then add a card with a text box: typing a name shows the greeting.&quot; Hint: <code>c.req.param(&quot;name&quot;)</code>, and a query key that includes the name.</p>
+<p><strong>Solution:</strong></p>
+<p>Change <code>server/src/app.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> </span><span class="ctx"> // A route = a method + a path + a function that returns a response.</span><span class="ctx"> app.get(&quot;/api/health&quot;, (c) =&gt; c.json({ ok: true, time: new Date().toISOString() }));</span><span class="add">+</span><span class="add">+// &quot;:name&quot; is a path parameter: /api/hello/Asha gives name = &quot;Asha&quot;.</span><span class="add">+app.get(&quot;/api/hello/:name&quot;, (c) =&gt; c.json({ message: `Hello ${c.req.param(&quot;name&quot;)}` }));</span></code></pre>
+<p>Change <code>web/src/App.tsx</code>:</p>
+<pre class="diff"><code><span class="add">+import { useState } from &quot;react&quot;;</span><span class="ctx"> import { useQuery } from &quot;@tanstack/react-query&quot;;</span><span class="ctx"> import { Card, CardTitle } from &quot;@/components/ui/card&quot;;</span><span class="add">+import { Input } from &quot;@/components/ui/input&quot;;</span><span class="ctx"> </span><span class="ctx"> export default function App() {</span><span class="ctx">   // useQuery: fetch the data, cache it, and tell us when it is loading or failed.</span><span class="gap">…</span><span class="ctx">     queryFn: () =&gt; fetch(&quot;/api/health&quot;).then((res) =&gt; res.json()),</span><span class="ctx">   });</span><span class="ctx"> </span><span class="add">+  // The query key includes the name, so each name is fetched (and cached) once.</span><span class="add">+  const [name, setName] = useState(&quot;&quot;);</span><span class="add">+  const hello = useQuery({</span><span class="add">+    queryKey: [&quot;hello&quot;, name],</span><span class="add">+    queryFn: () =&gt; fetch(`/api/hello/${name}`).then((res) =&gt; res.json()),</span><span class="add">+    enabled: name !== &quot;&quot;, // do not fetch until there is a name</span><span class="add">+  });</span><span class="add">+</span><span class="ctx">   return (</span><span class="ctx">     &lt;main className=&quot;mx-auto max-w-2xl space-y-6 p-6&quot;&gt;</span><span class="ctx">       &lt;h1 className=&quot;text-3xl font-bold&quot;&gt;Live Poll&lt;/h1&gt;</span><span class="gap">…</span><span class="ctx">         {health.error &amp;&amp; &lt;p className=&quot;text-red-600&quot;&gt;The API is down&lt;/p&gt;}</span><span class="ctx">         {health.data &amp;&amp; &lt;p className=&quot;text-emerald-600&quot;&gt;The API is up · {health.data.time}&lt;/p&gt;}</span><span class="ctx">       &lt;/Card&gt;</span><span class="add">+      &lt;Card&gt;</span><span class="add">+        &lt;CardTitle&gt;Say hello&lt;/CardTitle&gt;</span><span class="add">+        &lt;Input placeholder=&quot;Your name&quot; value={name} onChange={(e) =&gt; setName(e.target.value)} /&gt;</span><span class="add">+        {hello.data &amp;&amp; &lt;p className=&quot;mt-3 text-lg&quot;&gt;{hello.data.message}&lt;/p&gt;}</span><span class="add">+      &lt;/Card&gt;</span><span class="ctx">     &lt;/main&gt;</span><span class="ctx">   );</span><span class="ctx"> }</span></code></pre>
+<p><strong>Check:</strong> typing &quot;Asha&quot; shows &quot;Hello Asha&quot;.</p>
+<h3 id="12-20-recap">12:20 Recap</h3>
+<p>Three things to remember: a route is method + path + function; middleware runs for every request; <code>useQuery</code> fetches and caches. Run the catch-up routine to <code>step-1-setup</code>.</p>
+<h2 id="day-1-afternoon-the-database-1-30-4-30">Day 1 afternoon: the database (1:30–4:30)</h2>
+<p><strong>Goal:</strong> polls are stored in Postgres, and the API can list, get, create and vote. Checkpoint: <code>step-2-database</code>.</p>
+<table>
+<thead>
+<tr><th>Time</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>1:30–1:50</td><td>Concepts: tables, rows, ids, foreign keys. Real Postgres vs PGlite</td></tr>
+<tr><td>1:50–2:15</td><td>2.1 Describe the tables, create them with <code>db:push</code></td></tr>
+<tr><td>2:15–2:25</td><td>2.2 Connect to the database</td></tr>
+<tr><td>2:25–2:50</td><td>2.3 Read polls, try them in the playground</td></tr>
+<tr><td>2:50–3:05</td><td>2.4 Create polls in a transaction, seed a sample poll</td></tr>
+<tr><td>3:05–3:20</td><td>Tea break</td></tr>
+<tr><td>3:20–3:55</td><td>2.5 API routes: list, get, create</td></tr>
+<tr><td>3:55–4:20</td><td>Exercise 2.6: vote</td></tr>
+<tr><td>4:20–4:30</td><td>Recap. Catch-up to <code>step-2-database</code></td></tr>
+</tbody>
+</table>
+<h3 id="1-30-concepts">1:30 Concepts</h3>
+<p>Draw three tables on the board: <code>polls</code> (id, question), <code>options</code> (id, poll_id, label), <code>votes</code> (id, option_id). Ask: &quot;Why does a vote point at an option, not store a number?&quot; (Every vote is a row, so counting rows gives the result, and nobody overwrites anybody's vote.)</p>
+<p>Say: &quot;In Codespaces we have a real Postgres server. On a lab PC we use PGlite: the same Postgres, stored in a folder. Our code is identical for both.&quot; Show <code>server/src/db/connect.ts</code> and <code>guard.ts</code> briefly: provided files, no typing.</p>
+<h3 id="1-50-step-2-1-describe-the-tables">1:50 Step 2.1: describe the tables</h3>
+<p>Say: &quot;Drizzle lets us write tables in TypeScript. <code>db:push</code> compares this file with the database and creates or changes the tables to match.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>New file <code>server/drizzle.config.ts</code>:</p>
+<pre><code class="language-ts">import { defineConfig } from &quot;drizzle-kit&quot;;
+
+const url = process.env.DATABASE_URL;
+
+// Read by `bun run db:push`, which creates or updates the tables to match schema.ts.
+// DATABASE_URL set (Codespaces, Docker): a real Postgres server.
+// Not set (lab PC): PGlite, Postgres stored in the server/data folder.
+export default defineConfig({
+  dialect: &quot;postgresql&quot;,
+  schema: &quot;./src/db/schema.ts&quot;,
+  ...(url ? { dbCredentials: { url } } : { driver: &quot;pglite&quot;, dbCredentials: { url: &quot;./data&quot; } }),
+});
+</code></pre>
+<p>New file <code>server/src/db/schema.ts</code>:</p>
+<pre><code class="language-ts">import { integer, pgTable, serial, text, timestamp } from &quot;drizzle-orm/pg-core&quot;;
+
+// Each table is plain TypeScript. Drizzle turns it into SQL tables and into types.
+
+export const polls = pgTable(&quot;polls&quot;, {
+  id: serial(&quot;id&quot;).primaryKey(),
+  question: text(&quot;question&quot;).notNull(),
+  createdAt: timestamp(&quot;created_at&quot;).defaultNow().notNull(),
+});
+
+export const options = pgTable(&quot;options&quot;, {
+  id: serial(&quot;id&quot;).primaryKey(),
+  pollId: integer(&quot;poll_id&quot;)
+    .notNull()
+    .references(() =&gt; polls.id, { onDelete: &quot;cascade&quot; }),
+  label: text(&quot;label&quot;).notNull(),
+});
+
+export const votes = pgTable(&quot;votes&quot;, {
+  id: serial(&quot;id&quot;).primaryKey(),
+  optionId: integer(&quot;option_id&quot;)
+    .notNull()
+    .references(() =&gt; options.id, { onDelete: &quot;cascade&quot; }),
+  createdAt: timestamp(&quot;created_at&quot;).defaultNow().notNull(),
+});
+</code></pre>
+<p>Then in the terminal (Ctrl+C first on a lab PC):</p>
+<pre><code class="language-bash">bun run db:push
+</code></pre>
+<p><strong>Check:</strong> the terminal prints <code>Changes applied</code>. Run it again: <code>No changes detected</code>.</p>
+<h3 id="2-15-step-2-2-connect-to-the-database">2:15 Step 2.2: connect to the database</h3>
+<p>Say: &quot;One <code>db</code> object for the whole app. <code>connect()</code> picks real Postgres or PGlite for us.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>New file <code>server/src/db/index.ts</code>:</p>
+<pre><code class="language-ts">import { connect } from &quot;./connect&quot;;
+import * as schema from &quot;./schema&quot;;
+
+// The database connection, used by every query in the app.
+// connect() picks real Postgres (Codespaces) or PGlite (lab PC).
+export const db = connect(schema);
+</code></pre>
+<p><strong>Check:</strong> nothing to see yet; no red errors in the terminal.</p>
+<h3 id="2-25-step-2-3-read-polls">2:25 Step 2.3: read polls</h3>
+<p>Say: &quot;All database code lives in <code>polls.ts</code>. Routes will call these functions and never write queries themselves.&quot; Read the <code>getPoll</code> query like SQL: options of this poll, attach votes, group, count. Ask: &quot;Why LEFT JOIN?&quot; (An option with no votes must still appear, with 0.)</p>
+<p><strong>Type:</strong></p>
+<p>New file <code>server/src/db/playground.ts</code>:</p>
+<pre><code class="language-ts">// Run with: bun server/src/db/playground.ts
+// A scratch file: try queries, change them, run again.
+import { getPoll, listPolls } from &quot;../polls&quot;;
+
+const all = await listPolls();
+console.log(&quot;All polls:&quot;, all);
+
+if (all[0]) {
+  console.log(&quot;First poll with vote counts:&quot;, await getPoll(all[0].id));
+}
+
+process.exit(0);
+</code></pre>
+<p>New file <code>server/src/polls.ts</code>:</p>
+<pre><code class="language-ts">import { count, desc, eq } from &quot;drizzle-orm&quot;;
+import { db } from &quot;./db&quot;;
+import { options, polls, votes } from &quot;./db/schema&quot;;
+
+// All database work lives in this file. Routes call these functions;
+// they never write queries themselves.
+
+// READ: all polls, newest first.
+export async function listPolls() {
+  return db.select().from(polls).orderBy(desc(polls.createdAt));
+}
+
+// READ: one poll with the vote count of each option, or null if it does not exist.
+export async function getPoll(id: number) {
+  const [poll] = await db.select().from(polls).where(eq(polls.id, id));
+  if (!poll) return null;
+
+  // LEFT JOIN keeps options with no votes yet (their count is 0).
+  const results = await db
+    .select({ id: options.id, label: options.label, votes: count(votes.id) })
+    .from(options)
+    .leftJoin(votes, eq(votes.optionId, options.id))
+    .where(eq(options.pollId, id))
+    .groupBy(options.id)
+    .orderBy(options.id);
+
+  return { ...poll, options: results };
+}
+</code></pre>
+<p>Run it (lab PC: stop the app first):</p>
+<pre><code class="language-bash">bun server/src/db/playground.ts
+</code></pre>
+<p><strong>Check:</strong> <code>All polls: []</code>. Empty, because we have not created any yet.</p>
+<h3 id="2-50-step-2-4-create-polls">2:50 Step 2.4: create polls</h3>
+<p>Say: &quot;Creating a poll is two inserts: the poll, then its options. A transaction makes them one unit: both saved, or neither.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>New file <code>server/src/db/seed.ts</code>:</p>
+<pre><code class="language-ts">import { createPoll, listPolls } from &quot;../polls&quot;;
+
+// Adds one sample poll, only if there are none, so it is safe to run twice.
+if ((await listPolls()).length === 0) {
+  await createPoll(&quot;Which part of the stack are you most excited about?&quot;, [
+    &quot;Bun&quot;, &quot;Hono&quot;, &quot;Drizzle&quot;, &quot;React Query&quot;, &quot;Server-Sent Events&quot;,
+  ]);
+  console.log(&quot;Seeded one poll.&quot;);
+} else {
+  console.log(&quot;Polls already exist, nothing to seed.&quot;);
+}
+process.exit(0);
+</code></pre>
+<p>Change <code>server/src/polls.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> </span><span class="ctx">   return { ...poll, options: results };</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// CREATE: a poll and its options.</span><span class="add">+// The transaction saves both or neither: never a poll without options.</span><span class="add">+export async function createPoll(question: string, labels: string[]) {</span><span class="add">+  return db.transaction(async (tx) =&gt; {</span><span class="add">+    const [poll] = await tx.insert(polls).values({ question }).returning();</span><span class="add">+    await tx.insert(options).values(labels.map((label) =&gt; ({ pollId: poll.id, label })));</span><span class="add">+    return poll;</span><span class="add">+  });</span><span class="add">+}</span></code></pre>
+<p>Run:</p>
+<pre><code class="language-bash">bun run db:seed
+bun server/src/db/playground.ts
+</code></pre>
+<p><strong>Check:</strong> &quot;Seeded one poll.&quot; and the playground prints the poll with five options, each with <code>votes: 0</code>.</p>
+<h3 id="3-20-step-2-5-api-routes">3:20 Step 2.5: API routes</h3>
+<p>Say: &quot;Now the browser can reach the database through routes. <code>{[0-9]+}</code> means the id must be a number.&quot;</p>
+<p><strong>Introduce Zod (5 minutes, before typing).</strong> Say: &quot;TypeScript checks our code while we write it, but it is gone when the app runs. Anyone can send our API <code>{ &quot;question&quot;: 42 }</code>. Zod checks the real data at runtime. TypeScript checks your code, Zod checks your users' data.&quot; Put the four pieces on the board:</p>
+<table>
+<thead>
+<tr><th>Piece</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>z.object({ ... })</code></td><td>Describes the shape we expect: a question of 3 to 200 letters, 2 to 6 options. <code>trim()</code> drops spaces at the ends</td></tr>
+<tr><td><code>NewPoll.safeParse(body)</code></td><td>Checks the data. Never throws: returns success or failure</td></tr>
+<tr><td><code>z.prettifyError(result.error)</code></td><td>Turns the failure into a readable message, which we send back with status 400</td></tr>
+<tr><td><code>result.data</code></td><td>The checked data, already typed. No need to write the type twice</td></tr>
+</tbody>
+</table>
+<p><strong>Type:</strong></p>
+<p>New file <code>server/requests.http</code>:</p>
+<pre><code class="language-http"># Try the API from VS Code: install the &quot;REST Client&quot; extension
+# (Codespaces has it), then click &quot;Send Request&quot; above a request.
+
+### List all polls
+GET http://localhost:3000/api/polls
+
+### One poll with its vote counts
+GET http://localhost:3000/api/polls/1
+
+### Create a poll
+POST http://localhost:3000/api/polls
+Content-Type: application/json
+
+{ &quot;question&quot;: &quot;Tabs or spaces?&quot;, &quot;options&quot;: [&quot;Tabs&quot;, &quot;Spaces&quot;] }
+
+### A bad poll: only one option, so the answer is 400
+POST http://localhost:3000/api/polls
+Content-Type: application/json
+
+{ &quot;question&quot;: &quot;Tabs or spaces?&quot;, &quot;options&quot;: [&quot;Tabs&quot;] }
+</code></pre>
+<p>Change <code>server/src/app.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { Hono } from &quot;hono&quot;;</span><span class="ctx"> import { logger } from &quot;hono/logger&quot;;</span><span class="add">+import { pollRoutes } from &quot;./routes&quot;;</span><span class="ctx"> </span><span class="ctx"> // The Hono app: every API route will live here.</span><span class="ctx"> export const app = new Hono();</span><span class="gap">…</span><span class="ctx"> </span><span class="ctx"> // &quot;:name&quot; is a path parameter: /api/hello/Asha gives name = &quot;Asha&quot;.</span><span class="ctx"> app.get(&quot;/api/hello/:name&quot;, (c) =&gt; c.json({ message: `Hello ${c.req.param(&quot;name&quot;)}` }));</span><span class="add">+</span><span class="add">+// All poll routes, under /api: /api/polls, /api/polls/1, ...</span><span class="add">+app.route(&quot;/api&quot;, pollRoutes);</span></code></pre>
+<p>New file <code>server/src/routes.ts</code>:</p>
+<pre><code class="language-ts">import { Hono } from &quot;hono&quot;;
+import { z } from &quot;zod&quot;;
+import { createPoll, getPoll, listPolls } from &quot;./polls&quot;;
+
+export const pollRoutes = new Hono();
+
+// What a new poll must look like. Zod checks the data and explains what is wrong.
+const NewPoll = z.object({
+  question: z.string().trim().min(3).max(200),
+  options: z.array(z.string().trim().min(1).max(80)).min(2).max(6),
+});
+
+// READ all
+pollRoutes.get(&quot;/polls&quot;, async (c) =&gt; {
+  return c.json(await listPolls());
+});
+
+// READ one. {[0-9]+} means &quot;:id&quot; only matches numbers: /polls/abc is a 404.
+pollRoutes.get(&quot;/polls/:id{[0-9]+}&quot;, async (c) =&gt; {
+  const poll = await getPoll(Number(c.req.param(&quot;id&quot;)));
+  if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);
+  return c.json(poll);
+});
+
+// CREATE
+pollRoutes.post(&quot;/polls&quot;, async (c) =&gt; {
+  const result = NewPoll.safeParse(await c.req.json());
+  if (!result.success) return c.json({ error: z.prettifyError(result.error) }, 400);
+
+  const poll = await createPoll(result.data.question, result.data.options);
+  return c.json(await getPoll(poll.id), 201);
+});
+</code></pre>
+<p><strong>Check:</strong> <code>bun run dev</code>, then open <code>/api/polls</code> and <code>/api/polls/1</code> in the browser. In VS Code, open <code>server/requests.http</code>, click <strong>Send Request</strong> above &quot;Create a poll&quot; (201), then above &quot;A bad poll&quot; (400 with a clear message).</p>
+<h3 id="3-55-exercise-2-6-vote">3:55 Exercise 2.6: vote</h3>
+<p>Give the task: &quot;Write <code>vote(optionId)</code> in <code>polls.ts</code>: find the option, insert a vote, return the poll id (or <code>null</code>). Then add <code>POST /api/options/:id/vote</code> answering with the poll and its new counts.&quot; Hint: copy the shape of <code>getPoll</code> and the create route.</p>
+<p><strong>Solution:</strong></p>
+<p>Change <code>server/requests.http</code>:</p>
+<pre class="diff"><code><span class="ctx"> Content-Type: application/json</span><span class="ctx"> </span><span class="ctx"> { &quot;question&quot;: &quot;Tabs or spaces?&quot;, &quot;options&quot;: [&quot;Tabs&quot;] }</span><span class="add">+</span><span class="add">+### Vote for option 1</span><span class="add">+POST http://localhost:3000/api/options/1/vote</span></code></pre>
+<p>Change <code>server/src/polls.ts</code>:</p>
+<pre class="diff"><code><span class="ctx">     return poll;</span><span class="ctx">   });</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// CREATE: one vote. Returns the poll id, or null if the option does not exist.</span><span class="add">+export async function vote(optionId: number) {</span><span class="add">+  const [option] = await db.select().from(options).where(eq(options.id, optionId));</span><span class="add">+  if (!option) return null;</span><span class="add">+  await db.insert(votes).values({ optionId });</span><span class="add">+  return option.pollId;</span><span class="add">+}</span></code></pre>
+<p>Change <code>server/src/routes.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { Hono } from &quot;hono&quot;;</span><span class="ctx"> import { z } from &quot;zod&quot;;</span><span class="del">-import { createPoll, getPoll, listPolls } from &quot;./polls&quot;;</span><span class="add">+import { createPoll, getPoll, listPolls, vote } from &quot;./polls&quot;;</span><span class="ctx"> </span><span class="ctx"> export const pollRoutes = new Hono();</span><span class="ctx"> </span><span class="gap">…</span><span class="ctx">   const poll = await createPoll(result.data.question, result.data.options);</span><span class="ctx">   return c.json(await getPoll(poll.id), 201);</span><span class="ctx"> });</span><span class="add">+</span><span class="add">+// CREATE a vote for one option. Answers with the poll and its new counts.</span><span class="add">+pollRoutes.post(&quot;/options/:id{[0-9]+}/vote&quot;, async (c) =&gt; {</span><span class="add">+  const pollId = await vote(Number(c.req.param(&quot;id&quot;)));</span><span class="add">+  if (pollId === null) return c.json({ error: &quot;Option not found&quot; }, 404);</span><span class="add">+  return c.json(await getPoll(pollId));</span><span class="add">+});</span></code></pre>
+<p><strong>Check:</strong> send &quot;Vote for option 1&quot; a few times: the first option's <code>votes</code> goes up. Change the URL to <code>/api/options/999/vote</code> and send it: 404.</p>
+<p><strong>Tip: test with curl.</strong> REST Client is installed in Codespaces; on a lab PC without it, or as a second way, open another terminal (<strong>+</strong>) while <code>bun run dev</code> keeps running:</p>
+<pre><code class="language-bash">curl -X POST localhost:3000/api/options/1/vote     # vote: 200 and the poll with new counts
+curl localhost:3000/api/polls/1                     # read the counts back
+curl -X POST localhost:3000/api/options/999/vote   # missing option: 404
+</code></pre>
+<p>On a lab PC in Windows PowerShell, type <code>curl.exe</code> instead of <code>curl</code> (there, <code>curl</code> is a different command). No option 1? Ids keep counting up: take an option id from <code>curl localhost:3000/api/polls/1</code>. Tell students why the address bar cannot test this: it always sends GET, and voting changes data, so it is POST.</p>
+<p><strong>Look inside the database (Codespaces, about 10 minutes, if time allows).</strong> Students often ask &quot;can we see the tables, like MySQL Workbench or SSMS?&quot; Yes: the Codespace runs a real PostgreSQL server, and Microsoft's <strong>PostgreSQL</strong> extension is already installed.</p>
+<ol>
+<li>Click the <strong>PostgreSQL</strong> icon (an elephant) in the left bar, then <strong>Add Connection</strong> (<strong>+</strong>).</li>
+<li>Fill in: server <code>localhost</code>, port <code>5432</code>, authentication <strong>Password</strong>, user <code>postgres</code>, password <code>postgres</code>, database <code>poll</code>. Click <strong>Connect</strong>.</li>
+<li>Open <strong>localhost → Databases → poll → Schemas → public → Tables</strong>: <code>polls</code>, <code>options</code>, <code>votes</code>. Right-click a table → <strong>Select Top 1000</strong> to see its rows.</li>
+<li>Right-click <strong>poll</strong> → <strong>New Query</strong>, type the query below, then click <strong>Run</strong> (▶) at the top of the editor.</li>
+</ol>
+<pre><code class="language-sql">-- The vote counts of poll 1: the same query getPoll builds with Drizzle
+select o.label, count(v.id) as votes
+from options o
+left join votes v on v.option_id = o.id
+where o.poll_id = 1
+group by o.id, o.label
+order by o.id;
+</code></pre>
+<p>Vote once with REST Client, run the query again: the count goes up. Say: &quot;Drizzle writes this SQL for us. Same database, two ways to reach it.&quot;</p>
+<p>Lab PC: PGlite has no server to connect to; use the playground (<code>bun server/src/db/playground.ts</code>) instead.</p>
+<h3 id="4-20-recap">4:20 Recap</h3>
+<p>CRUD so far: Create (poll, vote) and Read (list, one). Tomorrow: the page, Update and Delete, then live updates. Catch-up to <code>step-2-database</code>.</p>
+<p>Before they leave, say (and leave it on the last slide): &quot;Don't delete your Codespace: your code and your polls are saved in it. It stops by itself. Tomorrow, open it from <strong>github.com/codespaces</strong>. Don't click the workshop link again: that makes a new, empty Codespace.&quot;</p>
+<h2 id="day-2-morning-crud-on-the-page-9-30-12-30">Day 2 morning: CRUD on the page (9:30–12:30)</h2>
+<p><strong>Goal:</strong> the page can list, open, vote, create, edit and delete polls. Checkpoint: <code>step-3-crud</code>.</p>
+<table>
+<thead>
+<tr><th>Time</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>9:30–9:45</td><td>Recap of Day 1. Everyone runs the catch-up routine to <code>step-2-database</code></td></tr>
+<tr><td>9:45–10:05</td><td>3.1 API helper for the page</td></tr>
+<tr><td>10:05–10:35</td><td>3.2 List polls and open one</td></tr>
+<tr><td>10:35–10:50</td><td>3.3 Vote from the page</td></tr>
+<tr><td>10:50–11:05</td><td>Tea break</td></tr>
+<tr><td>11:05–11:30</td><td>3.4 Create a poll from the page</td></tr>
+<tr><td>11:30–12:00</td><td>3.5 Update: edit a poll's question</td></tr>
+<tr><td>12:00–12:25</td><td>Exercise 3.6: delete a poll</td></tr>
+<tr><td>12:25–12:30</td><td>Recap. Catch-up to <code>step-3-crud</code></td></tr>
+</tbody>
+</table>
+<h3 id="9-30-reopen-and-catch-up">9:30 Reopen and catch up</h3>
+<p>Put up: <strong>github.com/codespaces → open yesterday's Codespace → <code>bun run dev</code></strong>. Students click the Codespace from Day 1 (its name is random, e.g. &quot;shiny space couscous&quot;), wait for it to start, then run <code>bun run dev</code>.</p>
+<ul>
+<li><strong>Page shows 502:</strong> <strong>Ports</strong> tab → right-click 5173 → <strong>Stop Forwarding Port</strong>, then forward 5173 again.</li>
+<li><strong>Clicked the link and got a new, empty Codespace,</strong> or the old one is broken: in the new one, run the catch-up routine below. It is the same for everyone.</li>
+</ul>
+<p>Then everyone who is behind or broken runs the catch-up routine to <code>step-2-database</code>:</p>
+<pre><code class="language-bash">git checkout step-2-database
+bun install
+bun run db:setup
+bun run dev
+</code></pre>
+<p><strong>Check:</strong> http://localhost:5173/api/polls (the 5173 tab, plus <code>/api/polls</code>) lists at least the sample poll.</p>
+<h3 id="9-45-step-3-1-api-helper">9:45 Step 3.1: API helper</h3>
+<p>Say: &quot;One small <code>request</code> function does fetch, JSON and errors. Then one line per API call. The types describe what the server sends.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>New file <code>web/src/lib/api.ts</code>:</p>
+<pre><code class="language-ts">// Small helpers that call our API. Each one returns the JSON the server sends,
+// and throws an Error with the server's message when something goes wrong.
+
+export type PollSummary = { id: number; question: string; createdAt: string };
+export type Option = { id: number; label: string; votes: number };
+export type Poll = PollSummary &amp; { options: Option[] };
+
+async function request&lt;T&gt;(path: string, method = &quot;GET&quot;, body?: unknown): Promise&lt;T&gt; {
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: body ? { &quot;Content-Type&quot;: &quot;application/json&quot; } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
+  return data;
+}
+
+export const api = {
+  listPolls: () =&gt; request&lt;PollSummary[]&gt;(&quot;/polls&quot;),
+  getPoll: (id: number) =&gt; request&lt;Poll&gt;(`/polls/${id}`),
+  createPoll: (question: string, options: string[]) =&gt; request&lt;Poll&gt;(&quot;/polls&quot;, &quot;POST&quot;, { question, options }),
+  vote: (optionId: number) =&gt; request&lt;Poll&gt;(`/options/${optionId}/vote`, &quot;POST&quot;),
+};
+</code></pre>
+<p><strong>Check:</strong> no red underlines in VS Code.</p>
+<h3 id="10-05-step-3-2-list-polls-and-open-one">10:05 Step 3.2: list polls and open one</h3>
+<p>Say: &quot;The address decides what we show: <code>#/poll/3</code> opens poll 3. That makes poll links shareable.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Replace the whole of <code>web/src/App.tsx</code> with:</p>
+<pre><code class="language-tsx">import { useEffect, useState } from &quot;react&quot;;
+import { PollList } from &quot;@/components/PollList&quot;;
+import { PollView } from &quot;@/components/PollView&quot;;
+
+// The open poll lives in the address, for example localhost:5173/#/poll/3,
+// so a poll link can be shared.
+function readPollId() {
+  const match = location.hash.match(/^#\/poll\/(\d+)$/);
+  return match ? Number(match[1]) : null;
+}
+
+export default function App() {
+  const [pollId, setPollId] = useState(readPollId);
+
+  // Back/forward buttons and pasted links change the address: follow them.
+  useEffect(() =&gt; {
+    const onChange = () =&gt; setPollId(readPollId());
+    addEventListener(&quot;hashchange&quot;, onChange);
+    return () =&gt; removeEventListener(&quot;hashchange&quot;, onChange);
+  }, []);
+
+  const openPoll = (id: number | null) =&gt; {
+    location.hash = id ? `/poll/${id}` : &quot;&quot;;
+  };
+
+  return (
+    &lt;main className=&quot;mx-auto max-w-2xl space-y-6 p-6&quot;&gt;
+      &lt;h1 className=&quot;text-3xl font-bold&quot;&gt;Live Poll&lt;/h1&gt;
+      {pollId ? &lt;PollView key={pollId} id={pollId} onBack={() =&gt; openPoll(null)} /&gt; : &lt;PollList onOpen={openPoll} /&gt;}
+    &lt;/main&gt;
+  );
+}
+</code></pre>
+<p>New file <code>web/src/components/PollList.tsx</code>:</p>
+<pre><code class="language-tsx">import { useQuery } from &quot;@tanstack/react-query&quot;;
+import { api } from &quot;@/lib/api&quot;;
+import { Card, CardTitle } from &quot;@/components/ui/card&quot;;
+
+export function PollList({ onOpen }: { onOpen: (id: number) =&gt; void }) {
+  // The key [&quot;polls&quot;] names this data in the cache.
+  const { data, isPending, error } = useQuery({ queryKey: [&quot;polls&quot;], queryFn: api.listPolls });
+
+  return (
+    &lt;Card&gt;
+      &lt;CardTitle&gt;Polls&lt;/CardTitle&gt;
+      {isPending &amp;&amp; &lt;p className=&quot;text-slate-500&quot;&gt;Loading...&lt;/p&gt;}
+      {error &amp;&amp; &lt;p className=&quot;text-red-600&quot;&gt;{error.message}&lt;/p&gt;}
+      {data?.length === 0 &amp;&amp; &lt;p className=&quot;text-slate-500&quot;&gt;No polls yet. Create one above.&lt;/p&gt;}
+      &lt;ul className=&quot;space-y-2&quot;&gt;
+        {data?.map((poll) =&gt; (
+          &lt;li key={poll.id}&gt;
+            &lt;button
+              className=&quot;w-full rounded-md border border-slate-200 p-3 text-left hover:bg-slate-50&quot;
+              onClick={() =&gt; onOpen(poll.id)}
+            &gt;
+              {poll.question}
+            &lt;/button&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/Card&gt;
+  );
+}
+</code></pre>
+<p>New file <code>web/src/components/PollView.tsx</code>:</p>
+<pre><code class="language-tsx">import { useQuery } from &quot;@tanstack/react-query&quot;;
+import { api } from &quot;@/lib/api&quot;;
+import { Card, CardTitle } from &quot;@/components/ui/card&quot;;
+
+export function PollView({ id, onBack }: { id: number; onBack: () =&gt; void }) {
+  const { data: poll, isPending, error } = useQuery({ queryKey: [&quot;poll&quot;, id], queryFn: () =&gt; api.getPoll(id) });
+
+  if (isPending) return &lt;Card&gt;Loading...&lt;/Card&gt;;
+  if (error) return &lt;Card className=&quot;text-red-600&quot;&gt;{error.message}&lt;/Card&gt;;
+
+  const total = poll.options.reduce((sum, option) =&gt; sum + option.votes, 0);
+
+  return (
+    &lt;Card&gt;
+      &lt;button className=&quot;mb-4 text-sm text-slate-500 hover:underline&quot; onClick={onBack}&gt;Back to polls&lt;/button&gt;
+      &lt;CardTitle&gt;{poll.question}&lt;/CardTitle&gt;
+      &lt;ul className=&quot;space-y-3&quot;&gt;
+        {poll.options.map((option) =&gt; {
+          const percent = total ? Math.round((option.votes / total) * 100) : 0;
+          return (
+            &lt;li key={option.id} className=&quot;flex items-center gap-3&quot;&gt;
+              &lt;span className=&quot;w-40 shrink-0 font-medium&quot;&gt;{option.label}&lt;/span&gt;
+              &lt;div className=&quot;h-6 flex-1 overflow-hidden rounded bg-slate-100&quot;&gt;
+                &lt;div className=&quot;h-full bg-emerald-500 transition-all duration-500&quot; style={{ width: `${percent}%` }} /&gt;
+              &lt;/div&gt;
+              &lt;span className=&quot;w-20 text-right text-sm tabular-nums&quot;&gt;{option.votes} ({percent}%)&lt;/span&gt;
+            &lt;/li&gt;
+          );
+        })}
+      &lt;/ul&gt;
+      &lt;p className=&quot;mt-4 text-sm text-slate-500&quot;&gt;{total} {total === 1 ? &quot;vote&quot; : &quot;votes&quot;}&lt;/p&gt;
+    &lt;/Card&gt;
+  );
+}
+</code></pre>
+<p><strong>Check:</strong> the page lists the polls. Clicking one shows its bars; &quot;Back to polls&quot; returns. Copy the address of an open poll into a new tab: it opens the same poll.</p>
+<h3 id="10-35-step-3-3-vote">10:35 Step 3.3: vote</h3>
+<p>Say: &quot;<code>useQuery</code> reads. <code>useMutation</code> changes. The server answers a vote with the new counts, so we write them straight into the cache: no second request.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>web/src/components/PollView.tsx</code>:</p>
+<pre class="diff"><code><span class="del">-import { useQuery } from &quot;@tanstack/react-query&quot;;</span><span class="add">+import { useMutation, useQuery, useQueryClient } from &quot;@tanstack/react-query&quot;;</span><span class="ctx"> import { api } from &quot;@/lib/api&quot;;</span><span class="add">+import { Button } from &quot;@/components/ui/button&quot;;</span><span class="ctx"> import { Card, CardTitle } from &quot;@/components/ui/card&quot;;</span><span class="ctx"> </span><span class="ctx"> export function PollView({ id, onBack }: { id: number; onBack: () =&gt; void }) {</span><span class="add">+  const queryClient = useQueryClient();</span><span class="ctx">   const { data: poll, isPending, error } = useQuery({ queryKey: [&quot;poll&quot;, id], queryFn: () =&gt; api.getPoll(id) });</span><span class="ctx"> </span><span class="add">+  // useMutation: send a change to the server. The server answers a vote</span><span class="add">+  // with the new counts, so we put them straight into the cache.</span><span class="add">+  const vote = useMutation({</span><span class="add">+    mutationFn: api.vote,</span><span class="add">+    onSuccess: (updated) =&gt; queryClient.setQueryData([&quot;poll&quot;, id], updated),</span><span class="add">+  });</span><span class="add">+</span><span class="ctx">   if (isPending) return &lt;Card&gt;Loading...&lt;/Card&gt;;</span><span class="ctx">   if (error) return &lt;Card className=&quot;text-red-600&quot;&gt;{error.message}&lt;/Card&gt;;</span><span class="ctx"> </span><span class="gap">…</span><span class="ctx">           const percent = total ? Math.round((option.votes / total) * 100) : 0;</span><span class="ctx">           return (</span><span class="ctx">             &lt;li key={option.id} className=&quot;flex items-center gap-3&quot;&gt;</span><span class="del">-              &lt;span className=&quot;w-40 shrink-0 font-medium&quot;&gt;{option.label}&lt;/span&gt;</span><span class="add">+              &lt;Button variant=&quot;outline&quot; className=&quot;w-40 shrink-0&quot; disabled={vote.isPending} onClick={() =&gt; vote.mutate(option.id)}&gt;</span><span class="add">+                {option.label}</span><span class="add">+              &lt;/Button&gt;</span><span class="ctx">               &lt;div className=&quot;h-6 flex-1 overflow-hidden rounded bg-slate-100&quot;&gt;</span><span class="ctx">                 &lt;div className=&quot;h-full bg-emerald-500 transition-all duration-500&quot; style={{ width: `${percent}%` }} /&gt;</span><span class="ctx">               &lt;/div&gt;</span></code></pre>
+<p><strong>Check:</strong> clicking an option moves its bar.</p>
+<h3 id="11-05-step-3-4-create-a-poll">11:05 Step 3.4: create a poll</h3>
+<p>Say: &quot;After creating, the cached list is out of date. <code>invalidateQueries</code> marks it stale, so React Query refetches it.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>web/src/App.tsx</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { useEffect, useState } from &quot;react&quot;;</span><span class="add">+import { CreatePoll } from &quot;@/components/CreatePoll&quot;;</span><span class="ctx"> import { PollList } from &quot;@/components/PollList&quot;;</span><span class="ctx"> import { PollView } from &quot;@/components/PollView&quot;;</span><span class="ctx"> </span><span class="gap">…</span><span class="ctx">   return (</span><span class="ctx">     &lt;main className=&quot;mx-auto max-w-2xl space-y-6 p-6&quot;&gt;</span><span class="ctx">       &lt;h1 className=&quot;text-3xl font-bold&quot;&gt;Live Poll&lt;/h1&gt;</span><span class="del">-      {pollId ? &lt;PollView key={pollId} id={pollId} onBack={() =&gt; openPoll(null)} /&gt; : &lt;PollList onOpen={openPoll} /&gt;}</span><span class="add">+      {pollId ? (</span><span class="add">+        &lt;PollView key={pollId} id={pollId} onBack={() =&gt; openPoll(null)} /&gt;</span><span class="add">+      ) : (</span><span class="add">+        &lt;&gt;</span><span class="add">+          &lt;CreatePoll onCreated={openPoll} /&gt;</span><span class="add">+          &lt;PollList onOpen={openPoll} /&gt;</span><span class="add">+        &lt;/&gt;</span><span class="add">+      )}</span><span class="ctx">     &lt;/main&gt;</span><span class="ctx">   );</span><span class="ctx"> }</span></code></pre>
+<p>New file <code>web/src/components/CreatePoll.tsx</code>:</p>
+<pre><code class="language-tsx">import { useState } from &quot;react&quot;;
+import { useMutation, useQueryClient } from &quot;@tanstack/react-query&quot;;
+import { api } from &quot;@/lib/api&quot;;
+import { Button } from &quot;@/components/ui/button&quot;;
+import { Card, CardTitle } from &quot;@/components/ui/card&quot;;
+import { Input } from &quot;@/components/ui/input&quot;;
+
+export function CreatePoll({ onCreated }: { onCreated: (id: number) =&gt; void }) {
+  const queryClient = useQueryClient();
+  const [question, setQuestion] = useState(&quot;&quot;);
+  const [options, setOptions] = useState([&quot;&quot;, &quot;&quot;]);
+
+  const create = useMutation({
+    mutationFn: () =&gt; api.createPoll(question, options.filter((option) =&gt; option.trim())),
+    onSuccess: (poll) =&gt; {
+      queryClient.invalidateQueries({ queryKey: [&quot;polls&quot;] }); // the list is out of date: refetch it
+      setQuestion(&quot;&quot;);
+      setOptions([&quot;&quot;, &quot;&quot;]);
+      onCreated(poll.id);
+    },
+  });
+
+  return (
+    &lt;Card&gt;
+      &lt;CardTitle&gt;New poll&lt;/CardTitle&gt;
+      &lt;form
+        className=&quot;space-y-3&quot;
+        onSubmit={(e) =&gt; {
+          e.preventDefault(); // stop the browser reloading the page
+          create.mutate();
+        }}
+      &gt;
+        &lt;Input placeholder=&quot;Your question&quot; value={question} onChange={(e) =&gt; setQuestion(e.target.value)} /&gt;
+        {options.map((option, i) =&gt; (
+          &lt;Input
+            key={i}
+            placeholder={`Option ${i + 1}`}
+            value={option}
+            onChange={(e) =&gt; setOptions(options.map((o, j) =&gt; (j === i ? e.target.value : o)))}
+          /&gt;
+        ))}
+        &lt;div className=&quot;flex gap-2&quot;&gt;
+          {options.length &lt; 6 &amp;&amp; (
+            &lt;Button type=&quot;button&quot; variant=&quot;outline&quot; onClick={() =&gt; setOptions([...options, &quot;&quot;])}&gt;Add option&lt;/Button&gt;
+          )}
+          &lt;Button type=&quot;submit&quot; disabled={create.isPending}&gt;Create&lt;/Button&gt;
+        &lt;/div&gt;
+        {create.error &amp;&amp; &lt;p className=&quot;whitespace-pre-line text-sm text-red-600&quot;&gt;{create.error.message}&lt;/p&gt;}
+      &lt;/form&gt;
+    &lt;/Card&gt;
+  );
+}
+</code></pre>
+<p><strong>Check:</strong> create a poll with three options; the page opens it. Back: it is at the top of the list. Try one option only: the red message from Zod appears.</p>
+<h3 id="11-30-step-3-5-update">11:30 Step 3.5: update</h3>
+<p>Say: &quot;Update is the U in CRUD. Server: one query and one <code>PATCH</code> route. Page: an Edit button that swaps the title for a form.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>server/requests.http</code>:</p>
+<pre class="diff"><code><span class="ctx"> </span><span class="ctx"> ### Vote for option 1</span><span class="ctx"> POST http://localhost:3000/api/options/1/vote</span><span class="add">+</span><span class="add">+### Change the question of poll 1</span><span class="add">+PATCH http://localhost:3000/api/polls/1</span><span class="add">+Content-Type: application/json</span><span class="add">+</span><span class="add">+{ &quot;question&quot;: &quot;Which tool do you like most?&quot; }</span></code></pre>
+<p>Change <code>server/src/polls.ts</code>:</p>
+<pre class="diff"><code><span class="ctx">   await db.insert(votes).values({ optionId });</span><span class="ctx">   return option.pollId;</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// UPDATE: change a poll's question. Returns the updated poll, or null if it does not exist.</span><span class="add">+export async function updatePoll(id: number, question: string) {</span><span class="add">+  const [poll] = await db.update(polls).set({ question }).where(eq(polls.id, id)).returning();</span><span class="add">+  return poll ?? null;</span><span class="add">+}</span></code></pre>
+<p>Change <code>server/src/routes.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { Hono } from &quot;hono&quot;;</span><span class="ctx"> import { z } from &quot;zod&quot;;</span><span class="del">-import { createPoll, getPoll, listPolls, vote } from &quot;./polls&quot;;</span><span class="add">+import { createPoll, getPoll, listPolls, updatePoll, vote } from &quot;./polls&quot;;</span><span class="ctx"> </span><span class="ctx"> export const pollRoutes = new Hono();</span><span class="ctx"> </span><span class="gap">…</span><span class="ctx">   if (pollId === null) return c.json({ error: &quot;Option not found&quot; }, 404);</span><span class="ctx">   return c.json(await getPoll(pollId));</span><span class="ctx"> });</span><span class="add">+</span><span class="add">+// What an edit must look like: just a new question.</span><span class="add">+const EditPoll = z.object({</span><span class="add">+  question: z.string().trim().min(3).max(200),</span><span class="add">+});</span><span class="add">+</span><span class="add">+// UPDATE a poll's question.</span><span class="add">+pollRoutes.patch(&quot;/polls/:id{[0-9]+}&quot;, async (c) =&gt; {</span><span class="add">+  const result = EditPoll.safeParse(await c.req.json());</span><span class="add">+  if (!result.success) return c.json({ error: z.prettifyError(result.error) }, 400);</span><span class="add">+</span><span class="add">+  const poll = await updatePoll(Number(c.req.param(&quot;id&quot;)), result.data.question);</span><span class="add">+  if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);</span><span class="add">+  return c.json(await getPoll(poll.id));</span><span class="add">+});</span></code></pre>
+<p>Change <code>web/src/components/PollView.tsx</code>:</p>
+<pre class="diff"><code><span class="add">+import { useState } from &quot;react&quot;;</span><span class="ctx"> import { useMutation, useQuery, useQueryClient } from &quot;@tanstack/react-query&quot;;</span><span class="ctx"> import { api } from &quot;@/lib/api&quot;;</span><span class="ctx"> import { Button } from &quot;@/components/ui/button&quot;;</span><span class="ctx"> import { Card, CardTitle } from &quot;@/components/ui/card&quot;;</span><span class="add">+import { Input } from &quot;@/components/ui/input&quot;;</span><span class="ctx"> </span><span class="ctx"> export function PollView({ id, onBack }: { id: number; onBack: () =&gt; void }) {</span><span class="ctx">   const queryClient = useQueryClient();</span><span class="gap">…</span><span class="ctx">     onSuccess: (updated) =&gt; queryClient.setQueryData([&quot;poll&quot;, id], updated),</span><span class="ctx">   });</span><span class="ctx"> </span><span class="add">+  // Edit the question: show a form, save it, put the answer in the cache.</span><span class="add">+  const [editing, setEditing] = useState(false);</span><span class="add">+  const [question, setQuestion] = useState(&quot;&quot;);</span><span class="add">+  const update = useMutation({</span><span class="add">+    mutationFn: () =&gt; api.updatePoll(id, question),</span><span class="add">+    onSuccess: (updated) =&gt; {</span><span class="add">+      queryClient.setQueryData([&quot;poll&quot;, id], updated);</span><span class="add">+      queryClient.invalidateQueries({ queryKey: [&quot;polls&quot;] }); // the list shows the question too</span><span class="add">+      setEditing(false);</span><span class="add">+    },</span><span class="add">+  });</span><span class="add">+</span><span class="ctx">   if (isPending) return &lt;Card&gt;Loading...&lt;/Card&gt;;</span><span class="ctx">   if (error) return &lt;Card className=&quot;text-red-600&quot;&gt;{error.message}&lt;/Card&gt;;</span><span class="ctx"> </span><span class="gap">…</span><span class="ctx">   return (</span><span class="ctx">     &lt;Card&gt;</span><span class="ctx">       &lt;button className=&quot;mb-4 text-sm text-slate-500 hover:underline&quot; onClick={onBack}&gt;Back to polls&lt;/button&gt;</span><span class="del">-      &lt;CardTitle&gt;{poll.question}&lt;/CardTitle&gt;</span><span class="add">+</span><span class="add">+      {editing ? (</span><span class="add">+        &lt;form</span><span class="add">+          className=&quot;mb-4 flex gap-2&quot;</span><span class="add">+          onSubmit={(e) =&gt; {</span><span class="add">+            e.preventDefault();</span><span class="add">+            update.mutate();</span><span class="add">+          }}</span><span class="add">+        &gt;</span><span class="add">+          &lt;Input value={question} onChange={(e) =&gt; setQuestion(e.target.value)} /&gt;</span><span class="add">+          &lt;Button type=&quot;submit&quot; disabled={update.isPending}&gt;Save&lt;/Button&gt;</span><span class="add">+          &lt;Button type=&quot;button&quot; variant=&quot;outline&quot; onClick={() =&gt; setEditing(false)}&gt;Cancel&lt;/Button&gt;</span><span class="add">+        &lt;/form&gt;</span><span class="add">+      ) : (</span><span class="add">+        &lt;div className=&quot;mb-4 flex items-start justify-between gap-2&quot;&gt;</span><span class="add">+          &lt;CardTitle className=&quot;mb-0&quot;&gt;{poll.question}&lt;/CardTitle&gt;</span><span class="add">+          &lt;Button</span><span class="add">+            variant=&quot;outline&quot;</span><span class="add">+            onClick={() =&gt; {</span><span class="add">+              setQuestion(poll.question);</span><span class="add">+              setEditing(true);</span><span class="add">+            }}</span><span class="add">+          &gt;</span><span class="add">+            Edit</span><span class="add">+          &lt;/Button&gt;</span><span class="add">+        &lt;/div&gt;</span><span class="add">+      )}</span><span class="add">+      {update.error &amp;&amp; &lt;p className=&quot;mb-4 whitespace-pre-line text-sm text-red-600&quot;&gt;{update.error.message}&lt;/p&gt;}</span><span class="add">+</span><span class="ctx">       &lt;ul className=&quot;space-y-3&quot;&gt;</span><span class="ctx">         {poll.options.map((option) =&gt; {</span><span class="ctx">           const percent = total ? Math.round((option.votes / total) * 100) : 0;</span></code></pre>
+<p>Change <code>web/src/lib/api.ts</code>:</p>
+<pre class="diff"><code><span class="ctx">   getPoll: (id: number) =&gt; request&lt;Poll&gt;(`/polls/${id}`),</span><span class="ctx">   createPoll: (question: string, options: string[]) =&gt; request&lt;Poll&gt;(&quot;/polls&quot;, &quot;POST&quot;, { question, options }),</span><span class="ctx">   vote: (optionId: number) =&gt; request&lt;Poll&gt;(`/options/${optionId}/vote`, &quot;POST&quot;),</span><span class="add">+  updatePoll: (id: number, question: string) =&gt; request&lt;Poll&gt;(`/polls/${id}`, &quot;PATCH&quot;, { question }),</span><span class="ctx"> };</span></code></pre>
+<p><strong>Check:</strong> Edit, change the question, Save: the title changes, and the list shows the new question too.</p>
+<h3 id="12-00-exercise-3-6-delete">12:00 Exercise 3.6: delete</h3>
+<p>Give the task: &quot;Add <code>deletePoll(id)</code> in <code>polls.ts</code> and a <code>DELETE /api/polls/:id</code> route. Then a Delete button that asks for confirmation, deletes, and goes back to the list.&quot; Hint: the same pattern as Update; <code>onDelete: &quot;cascade&quot;</code> in the schema removes the options and votes for you.</p>
+<p><strong>Solution:</strong></p>
+<p>Change <code>server/requests.http</code>:</p>
+<pre class="diff"><code><span class="ctx"> Content-Type: application/json</span><span class="ctx"> </span><span class="ctx"> { &quot;question&quot;: &quot;Which tool do you like most?&quot; }</span><span class="add">+</span><span class="add">+### Delete poll 2</span><span class="add">+DELETE http://localhost:3000/api/polls/2</span></code></pre>
+<p>Change <code>server/src/polls.ts</code>:</p>
+<pre class="diff"><code><span class="ctx">   const [poll] = await db.update(polls).set({ question }).where(eq(polls.id, id)).returning();</span><span class="ctx">   return poll ?? null;</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// DELETE: remove a poll. Its options and votes go too (onDelete: &quot;cascade&quot;).</span><span class="add">+// Returns true if a poll was deleted.</span><span class="add">+export async function deletePoll(id: number) {</span><span class="add">+  const deleted = await db.delete(polls).where(eq(polls.id, id)).returning();</span><span class="add">+  return deleted.length &gt; 0;</span><span class="add">+}</span></code></pre>
+<p>Change <code>server/src/routes.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { Hono } from &quot;hono&quot;;</span><span class="ctx"> import { z } from &quot;zod&quot;;</span><span class="del">-import { createPoll, getPoll, listPolls, updatePoll, vote } from &quot;./polls&quot;;</span><span class="add">+import { createPoll, deletePoll, getPoll, listPolls, updatePoll, vote } from &quot;./polls&quot;;</span><span class="ctx"> </span><span class="ctx"> export const pollRoutes = new Hono();</span><span class="ctx"> </span><span class="gap">…</span><span class="ctx">   if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);</span><span class="ctx">   return c.json(await getPoll(poll.id));</span><span class="ctx"> });</span><span class="add">+</span><span class="add">+// DELETE a poll, with its options and votes.</span><span class="add">+pollRoutes.delete(&quot;/polls/:id{[0-9]+}&quot;, async (c) =&gt; {</span><span class="add">+  const deleted = await deletePoll(Number(c.req.param(&quot;id&quot;)));</span><span class="add">+  if (!deleted) return c.json({ error: &quot;Poll not found&quot; }, 404);</span><span class="add">+  return c.json({ ok: true });</span><span class="add">+});</span></code></pre>
+<p>Change <code>web/src/components/PollView.tsx</code>:</p>
+<pre class="diff"><code><span class="ctx">     },</span><span class="ctx">   });</span><span class="ctx"> </span><span class="add">+  // Delete the poll, then go back to the list (which must refetch).</span><span class="add">+  const remove = useMutation({</span><span class="add">+    mutationFn: () =&gt; api.deletePoll(id),</span><span class="add">+    onSuccess: () =&gt; {</span><span class="add">+      queryClient.invalidateQueries({ queryKey: [&quot;polls&quot;] });</span><span class="add">+      onBack();</span><span class="add">+    },</span><span class="add">+  });</span><span class="add">+</span><span class="ctx">   if (isPending) return &lt;Card&gt;Loading...&lt;/Card&gt;;</span><span class="ctx">   if (error) return &lt;Card className=&quot;text-red-600&quot;&gt;{error.message}&lt;/Card&gt;;</span><span class="ctx"> </span><span class="gap">…</span><span class="ctx">       ) : (</span><span class="ctx">         &lt;div className=&quot;mb-4 flex items-start justify-between gap-2&quot;&gt;</span><span class="ctx">           &lt;CardTitle className=&quot;mb-0&quot;&gt;{poll.question}&lt;/CardTitle&gt;</span><span class="del">-          &lt;Button</span><span class="del">-            variant=&quot;outline&quot;</span><span class="del">-            onClick={() =&gt; {</span><span class="del">-              setQuestion(poll.question);</span><span class="del">-              setEditing(true);</span><span class="del">-            }}</span><span class="del">-          &gt;</span><span class="del">-            Edit</span><span class="del">-          &lt;/Button&gt;</span><span class="add">+          &lt;div className=&quot;flex shrink-0 gap-2&quot;&gt;</span><span class="add">+            &lt;Button</span><span class="add">+              variant=&quot;outline&quot;</span><span class="add">+              onClick={() =&gt; {</span><span class="add">+                setQuestion(poll.question);</span><span class="add">+                setEditing(true);</span><span class="add">+              }}</span><span class="add">+            &gt;</span><span class="add">+              Edit</span><span class="add">+            &lt;/Button&gt;</span><span class="add">+            &lt;Button</span><span class="add">+              variant=&quot;outline&quot;</span><span class="add">+              disabled={remove.isPending}</span><span class="add">+              onClick={() =&gt; {</span><span class="add">+                if (confirm(&quot;Delete this poll and all its votes?&quot;)) remove.mutate();</span><span class="add">+              }}</span><span class="add">+            &gt;</span><span class="add">+              Delete</span><span class="add">+            &lt;/Button&gt;</span><span class="add">+          &lt;/div&gt;</span><span class="ctx">         &lt;/div&gt;</span><span class="ctx">       )}</span><span class="ctx">       {update.error &amp;&amp; &lt;p className=&quot;mb-4 whitespace-pre-line text-sm text-red-600&quot;&gt;{update.error.message}&lt;/p&gt;}</span></code></pre>
+<p>Change <code>web/src/lib/api.ts</code>:</p>
+<pre class="diff"><code><span class="ctx">   createPoll: (question: string, options: string[]) =&gt; request&lt;Poll&gt;(&quot;/polls&quot;, &quot;POST&quot;, { question, options }),</span><span class="ctx">   vote: (optionId: number) =&gt; request&lt;Poll&gt;(`/options/${optionId}/vote`, &quot;POST&quot;),</span><span class="ctx">   updatePoll: (id: number, question: string) =&gt; request&lt;Poll&gt;(`/polls/${id}`, &quot;PATCH&quot;, { question }),</span><span class="add">+  deletePoll: (id: number) =&gt; request&lt;{ ok: boolean }&gt;(`/polls/${id}`, &quot;DELETE&quot;),</span><span class="ctx"> };</span></code></pre>
+<p><strong>Check:</strong> delete a poll; the page goes back and the poll is gone from the list.</p>
+<h3 id="12-25-recap">12:25 Recap</h3>
+<p>Full CRUD: Create, Read, Update, Delete, on the server and the page. Catch-up to <code>step-3-crud</code>.</p>
+<h2 id="day-2-afternoon-real-time-1-30-4-30">Day 2 afternoon: real time (1:30–4:30)</h2>
+<p><strong>Goal:</strong> votes, edits and deletes appear live in every open browser. Checkpoint: <code>step-4-realtime</code>.</p>
+<table>
+<thead>
+<tr><th>Time</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>1:30–1:50</td><td>Concept: polling vs Server-Sent Events vs WebSockets</td></tr>
+<tr><td>1:50–2:05</td><td>4.1 Pub/sub: who is watching which poll</td></tr>
+<tr><td>2:05–2:35</td><td>4.2 Stream votes with Server-Sent Events, seen with curl</td></tr>
+<tr><td>2:35–3:00</td><td>4.3 Live updates on the page</td></tr>
+<tr><td>3:00–3:15</td><td>Tea break</td></tr>
+<tr><td>3:15–3:40</td><td>4.4 Push edits and deletes live too</td></tr>
+<tr><td>3:40–4:00</td><td>Exercise 4.5: how many people are watching. Phone demo on students' own apps</td></tr>
+<tr><td>4:00–4:20</td><td>Bonus demo (you only): OpenAPI + Swagger UI, Docker</td></tr>
+<tr><td>4:20–4:30</td><td>Wrap-up and feedback</td></tr>
+</tbody>
+</table>
+<h3 id="1-30-concept">1:30 Concept</h3>
+<p>Open the same poll in two tabs and vote in one: the other does not change until refreshed. Ask: &quot;How could the server tell the other tab?&quot; Compare: polling (ask every few seconds: slow and wasteful), Server-Sent Events (one open request, the server keeps writing: one direction, plain HTTP), WebSockets (two-way: for chat and games). Votes flow one way, so SSE fits.</p>
+<h3 id="1-50-step-4-1-pub-sub">1:50 Step 4.1: pub/sub</h3>
+<p>Say: &quot;A map from poll id to the people watching it. <code>subscribe</code> adds a watcher, <code>publish</code> sends an event to every watcher of that poll.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>New file <code>server/src/events.ts</code>:</p>
+<pre><code class="language-ts">// A tiny in-memory pub/sub (&quot;publish/subscribe&quot;).
+// Each open poll page subscribes to its poll. When something changes,
+// we publish an event and every subscriber of that poll receives it.
+// (With several servers you would use Postgres LISTEN/NOTIFY or Redis instead.)
+
+type Listener = (event: string, data: unknown) =&gt; void;
+
+// pollId -&gt; the listeners watching that poll
+const channels = new Map&lt;number, Set&lt;Listener&gt;&gt;();
+
+export function subscribe(pollId: number, listener: Listener) {
+  const listeners = channels.get(pollId) ?? new Set&lt;Listener&gt;();
+  listeners.add(listener);
+  channels.set(pollId, listeners);
+
+  return function unsubscribe() {
+    listeners.delete(listener);
+  };
+}
+
+export function publish(pollId: number, event: string, data: unknown) {
+  for (const listener of channels.get(pollId) ?? []) listener(event, data);
+}
+</code></pre>
+<p><strong>Check:</strong> nothing to see yet.</p>
+<h3 id="2-05-step-4-2-stream-with-server-sent-events">2:05 Step 4.2: stream with Server-Sent Events</h3>
+<p>Say: &quot;The stream route never finishes. It sends the current counts, subscribes, and writes every event it gets. The ping every 15 seconds stops proxies from closing a quiet connection.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>server/src/index.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> console.log(`API running on http://localhost:${port}`);</span><span class="ctx"> </span><span class="ctx"> // Bun runs this object as a web server. No Express, no extra packages.</span><span class="del">-export default { port, fetch: app.fetch };</span><span class="add">+// idleTimeout: keep live (SSE) connections open longer than Bun's 10s default.</span><span class="add">+export default { port, fetch: app.fetch, idleTimeout: 60 };</span></code></pre>
+<p>Change <code>server/src/routes.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { Hono } from &quot;hono&quot;;</span><span class="add">+import { streamSSE } from &quot;hono/streaming&quot;;</span><span class="ctx"> import { z } from &quot;zod&quot;;</span><span class="add">+import { publish, subscribe } from &quot;./events&quot;;</span><span class="ctx"> import { createPoll, deletePoll, getPoll, listPolls, updatePoll, vote } from &quot;./polls&quot;;</span><span class="ctx"> </span><span class="ctx"> export const pollRoutes = new Hono();</span><span class="gap">…</span><span class="ctx"> pollRoutes.post(&quot;/options/:id{[0-9]+}/vote&quot;, async (c) =&gt; {</span><span class="ctx">   const pollId = await vote(Number(c.req.param(&quot;id&quot;)));</span><span class="ctx">   if (pollId === null) return c.json({ error: &quot;Option not found&quot; }, 404);</span><span class="del">-  return c.json(await getPoll(pollId));</span><span class="add">+</span><span class="add">+  const poll = await getPoll(pollId);</span><span class="add">+  publish(pollId, &quot;update&quot;, poll); // tell everyone watching this poll</span><span class="add">+  return c.json(poll);</span><span class="ctx"> });</span><span class="ctx"> </span><span class="ctx"> // What an edit must look like: just a new question.</span><span class="gap">…</span><span class="ctx">   if (!deleted) return c.json({ error: &quot;Poll not found&quot; }, 404);</span><span class="ctx">   return c.json({ ok: true });</span><span class="ctx"> });</span><span class="add">+</span><span class="add">+// LIVE: Server-Sent Events. The browser keeps this request open,</span><span class="add">+// and we write an event down it every time the poll changes.</span><span class="add">+pollRoutes.get(&quot;/polls/:id{[0-9]+}/stream&quot;, async (c) =&gt; {</span><span class="add">+  const id = Number(c.req.param(&quot;id&quot;));</span><span class="add">+  const poll = await getPoll(id);</span><span class="add">+  if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);</span><span class="add">+</span><span class="add">+  return streamSSE(c, async (stream) =&gt; {</span><span class="add">+    // 1. Send the current counts straight away.</span><span class="add">+    await stream.writeSSE({ event: &quot;update&quot;, data: JSON.stringify(poll) });</span><span class="add">+</span><span class="add">+    // 2. Then forward every event published for this poll.</span><span class="add">+    const unsubscribe = subscribe(id, (event, data) =&gt; {</span><span class="add">+      stream.writeSSE({ event, data: JSON.stringify(data) });</span><span class="add">+    });</span><span class="add">+    stream.onAbort(unsubscribe); // tab closed: stop sending</span><span class="add">+</span><span class="add">+    // 3. Keep the connection open. A ping every 15s stops proxies from closing it.</span><span class="add">+    while (!stream.aborted) {</span><span class="add">+      await stream.sleep(15_000);</span><span class="add">+      await stream.write(&quot;: ping\n\n&quot;);</span><span class="add">+    }</span><span class="add">+  });</span><span class="add">+});</span></code></pre>
+<p><strong>Check:</strong> in a second terminal (Codespaces):</p>
+<pre><code class="language-bash">curl -N localhost:3000/api/polls/1/stream
+</code></pre>
+<p>(On a lab PC use <code>curl.exe -N</code>.) Vote on poll 1 in the browser: a new <code>event: update</code> prints each time. Ctrl+C to stop curl.</p>
+<h3 id="2-35-step-4-3-live-updates-on-the-page">2:35 Step 4.3: live updates on the page</h3>
+<p>Say: &quot;<code>EventSource</code> is built into the browser and reconnects by itself. Each update goes into the same cache <code>PollView</code> already reads, so the drawing code does not change at all.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>web/src/components/PollView.tsx</code>:</p>
+<pre class="diff"><code><span class="ctx"> import { useState } from &quot;react&quot;;</span><span class="ctx"> import { useMutation, useQuery, useQueryClient } from &quot;@tanstack/react-query&quot;;</span><span class="ctx"> import { api } from &quot;@/lib/api&quot;;</span><span class="add">+import { useLivePoll } from &quot;@/lib/useLivePoll&quot;;</span><span class="ctx"> import { Button } from &quot;@/components/ui/button&quot;;</span><span class="ctx"> import { Card, CardTitle } from &quot;@/components/ui/card&quot;;</span><span class="ctx"> import { Input } from &quot;@/components/ui/input&quot;;</span><span class="gap">…</span><span class="ctx"> export function PollView({ id, onBack }: { id: number; onBack: () =&gt; void }) {</span><span class="ctx">   const queryClient = useQueryClient();</span><span class="ctx">   const { data: poll, isPending, error } = useQuery({ queryKey: [&quot;poll&quot;, id], queryFn: () =&gt; api.getPoll(id) });</span><span class="add">+  const { connected } = useLivePoll(id); // live updates from the server</span><span class="ctx"> </span><span class="ctx">   // useMutation: send a change to the server. The server answers a vote</span><span class="ctx">   // with the new counts, so we put them straight into the cache.</span><span class="gap">…</span><span class="ctx">           );</span><span class="ctx">         })}</span><span class="ctx">       &lt;/ul&gt;</span><span class="del">-      &lt;p className=&quot;mt-4 text-sm text-slate-500&quot;&gt;{total} {total === 1 ? &quot;vote&quot; : &quot;votes&quot;}&lt;/p&gt;</span><span class="add">+      &lt;p className=&quot;mt-4 flex items-center gap-2 text-sm text-slate-500&quot;&gt;</span><span class="add">+        &lt;span className={`h-2 w-2 rounded-full ${connected ? &quot;bg-emerald-500&quot; : &quot;bg-slate-300&quot;}`} /&gt;</span><span class="add">+        {connected ? &quot;Live&quot; : &quot;Connecting...&quot;} · {total} {total === 1 ? &quot;vote&quot; : &quot;votes&quot;}</span><span class="add">+      &lt;/p&gt;</span><span class="ctx">     &lt;/Card&gt;</span><span class="ctx">   );</span><span class="ctx"> }</span></code></pre>
+<p>New file <code>web/src/lib/useLivePoll.ts</code>:</p>
+<pre><code class="language-ts">import { useEffect, useState } from &quot;react&quot;;
+import { useQueryClient } from &quot;@tanstack/react-query&quot;;
+import type { Poll } from &quot;./api&quot;;
+
+// Opens a live connection (Server-Sent Events) for one poll.
+// Each &quot;update&quot; event replaces the poll in the React Query cache,
+// so the page redraws with the new counts by itself.
+export function useLivePoll(id: number) {
+  const queryClient = useQueryClient();
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() =&gt; {
+    // EventSource is built into every browser and reconnects by itself.
+    const source = new EventSource(`/api/polls/${id}/stream`);
+    source.onopen = () =&gt; setConnected(true);
+    source.onerror = () =&gt; setConnected(false);
+    source.addEventListener(&quot;update&quot;, (e) =&gt; {
+      queryClient.setQueryData([&quot;poll&quot;, id], JSON.parse(e.data) as Poll);
+    });
+    return () =&gt; source.close(); // leaving the page closes the connection
+  }, [id, queryClient]);
+
+  return { connected };
+}
+</code></pre>
+<p><strong>Check:</strong> the poll shows a green &quot;Live&quot; dot. Two tabs side by side: vote in one, the other moves at once. This is the moment to pause and enjoy it.</p>
+<h3 id="3-15-step-4-4-edits-and-deletes-live">3:15 Step 4.4: edits and deletes live</h3>
+<p>Say: &quot;Same idea for the other changes: publish after every update and delete.&quot;</p>
+<p><strong>Type:</strong></p>
+<p>Change <code>server/src/routes.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> </span><span class="ctx">   const poll = await updatePoll(Number(c.req.param(&quot;id&quot;)), result.data.question);</span><span class="ctx">   if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);</span><span class="del">-  return c.json(await getPoll(poll.id));</span><span class="add">+</span><span class="add">+  const detail = await getPoll(poll.id);</span><span class="add">+  publish(poll.id, &quot;update&quot;, detail); // everyone sees the new question</span><span class="add">+  return c.json(detail);</span><span class="ctx"> });</span><span class="ctx"> </span><span class="ctx"> // DELETE a poll, with its options and votes.</span><span class="ctx"> pollRoutes.delete(&quot;/polls/:id{[0-9]+}&quot;, async (c) =&gt; {</span><span class="del">-  const deleted = await deletePoll(Number(c.req.param(&quot;id&quot;)));</span><span class="add">+  const id = Number(c.req.param(&quot;id&quot;));</span><span class="add">+  const deleted = await deletePoll(id);</span><span class="ctx">   if (!deleted) return c.json({ error: &quot;Poll not found&quot; }, 404);</span><span class="add">+</span><span class="add">+  publish(id, &quot;deleted&quot;, { id }); // pages showing this poll can say so</span><span class="ctx">   return c.json({ ok: true });</span><span class="ctx"> });</span></code></pre>
+<p>Change <code>web/src/components/PollView.tsx</code>:</p>
+<pre class="diff"><code><span class="ctx"> export function PollView({ id, onBack }: { id: number; onBack: () =&gt; void }) {</span><span class="ctx">   const queryClient = useQueryClient();</span><span class="ctx">   const { data: poll, isPending, error } = useQuery({ queryKey: [&quot;poll&quot;, id], queryFn: () =&gt; api.getPoll(id) });</span><span class="del">-  const { connected } = useLivePoll(id); // live updates from the server</span><span class="add">+  const { connected, deleted } = useLivePoll(id); // live updates from the server</span><span class="ctx"> </span><span class="ctx">   // useMutation: send a change to the server. The server answers a vote</span><span class="ctx">   // with the new counts, so we put them straight into the cache.</span><span class="gap">…</span><span class="ctx">     },</span><span class="ctx">   });</span><span class="ctx"> </span><span class="add">+  if (deleted) {</span><span class="add">+    return (</span><span class="add">+      &lt;Card&gt;</span><span class="add">+        &lt;p className=&quot;mb-4&quot;&gt;This poll was deleted.&lt;/p&gt;</span><span class="add">+        &lt;Button variant=&quot;outline&quot; onClick={onBack}&gt;Back to polls&lt;/Button&gt;</span><span class="add">+      &lt;/Card&gt;</span><span class="add">+    );</span><span class="add">+  }</span><span class="ctx">   if (isPending) return &lt;Card&gt;Loading...&lt;/Card&gt;;</span><span class="ctx">   if (error) return &lt;Card className=&quot;text-red-600&quot;&gt;{error.message}&lt;/Card&gt;;</span></code></pre>
+<p>Change <code>web/src/lib/useLivePoll.ts</code>:</p>
+<pre class="diff"><code><span class="ctx"> export function useLivePoll(id: number) {</span><span class="ctx">   const queryClient = useQueryClient();</span><span class="ctx">   const [connected, setConnected] = useState(false);</span><span class="add">+  const [deleted, setDeleted] = useState(false);</span><span class="ctx"> </span><span class="ctx">   useEffect(() =&gt; {</span><span class="ctx">     // EventSource is built into every browser and reconnects by itself.</span><span class="gap">…</span><span class="ctx">     source.addEventListener(&quot;update&quot;, (e) =&gt; {</span><span class="ctx">       queryClient.setQueryData([&quot;poll&quot;, id], JSON.parse(e.data) as Poll);</span><span class="ctx">     });</span><span class="add">+    source.addEventListener(&quot;deleted&quot;, () =&gt; {</span><span class="add">+      setDeleted(true);</span><span class="add">+      source.close(); // nothing more will come for this poll</span><span class="add">+      queryClient.invalidateQueries({ queryKey: [&quot;polls&quot;] });</span><span class="add">+    });</span><span class="ctx">     return () =&gt; source.close(); // leaving the page closes the connection</span><span class="ctx">   }, [id, queryClient]);</span><span class="ctx"> </span><span class="del">-  return { connected };</span><span class="add">+  return { connected, deleted };</span><span class="ctx"> }</span></code></pre>
+<p><strong>Check:</strong> edit the question in one tab: the other tab's title changes. Delete in one tab: the other says &quot;This poll was deleted.&quot;</p>
+<h3 id="3-40-exercise-4-5-how-many-are-watching">3:40 Exercise 4.5: how many are watching</h3>
+<p>Give the task: &quot;Show '3 watching' under the poll. When someone subscribes or leaves, publish a <code>viewers</code> event with the number of watchers; listen for it in <code>useLivePoll</code>.&quot; Hint: <code>listeners.size</code>.</p>
+<p><strong>Solution:</strong></p>
+<p>Change <code>server/src/events.ts</code>:</p>
+<pre class="diff"><code><span class="ctx">   const listeners = channels.get(pollId) ?? new Set&lt;Listener&gt;();</span><span class="ctx">   listeners.add(listener);</span><span class="ctx">   channels.set(pollId, listeners);</span><span class="add">+  publish(pollId, &quot;viewers&quot;, listeners.size); // one more person watching</span><span class="ctx"> </span><span class="ctx">   return function unsubscribe() {</span><span class="ctx">     listeners.delete(listener);</span><span class="add">+    publish(pollId, &quot;viewers&quot;, listeners.size); // one fewer</span><span class="ctx">   };</span><span class="ctx"> }</span></code></pre>
+<p>Change <code>web/src/components/PollView.tsx</code>:</p>
+<pre class="diff"><code><span class="ctx"> export function PollView({ id, onBack }: { id: number; onBack: () =&gt; void }) {</span><span class="ctx">   const queryClient = useQueryClient();</span><span class="ctx">   const { data: poll, isPending, error } = useQuery({ queryKey: [&quot;poll&quot;, id], queryFn: () =&gt; api.getPoll(id) });</span><span class="del">-  const { connected, deleted } = useLivePoll(id); // live updates from the server</span><span class="add">+  const { connected, deleted, viewers } = useLivePoll(id); // live updates from the server</span><span class="ctx"> </span><span class="ctx">   // useMutation: send a change to the server. The server answers a vote</span><span class="ctx">   // with the new counts, so we put them straight into the cache.</span><span class="gap">…</span><span class="ctx">       &lt;/ul&gt;</span><span class="ctx">       &lt;p className=&quot;mt-4 flex items-center gap-2 text-sm text-slate-500&quot;&gt;</span><span class="ctx">         &lt;span className={`h-2 w-2 rounded-full ${connected ? &quot;bg-emerald-500&quot; : &quot;bg-slate-300&quot;}`} /&gt;</span><span class="del">-        {connected ? &quot;Live&quot; : &quot;Connecting...&quot;} · {total} {total === 1 ? &quot;vote&quot; : &quot;votes&quot;}</span><span class="add">+        {connected ? &quot;Live&quot; : &quot;Connecting...&quot;} · {total} {total === 1 ? &quot;vote&quot; : &quot;votes&quot;} · {viewers} watching</span><span class="ctx">       &lt;/p&gt;</span><span class="ctx">     &lt;/Card&gt;</span><span class="ctx">   );</span></code></pre>
+<p>Change <code>web/src/lib/useLivePoll.ts</code>:</p>
+<pre class="diff"><code><span class="ctx">   const queryClient = useQueryClient();</span><span class="ctx">   const [connected, setConnected] = useState(false);</span><span class="ctx">   const [deleted, setDeleted] = useState(false);</span><span class="add">+  const [viewers, setViewers] = useState(0);</span><span class="ctx"> </span><span class="ctx">   useEffect(() =&gt; {</span><span class="ctx">     // EventSource is built into every browser and reconnects by itself.</span><span class="gap">…</span><span class="ctx">     source.addEventListener(&quot;update&quot;, (e) =&gt; {</span><span class="ctx">       queryClient.setQueryData([&quot;poll&quot;, id], JSON.parse(e.data) as Poll);</span><span class="ctx">     });</span><span class="add">+    source.addEventListener(&quot;viewers&quot;, (e) =&gt; setViewers(JSON.parse(e.data)));</span><span class="ctx">     source.addEventListener(&quot;deleted&quot;, () =&gt; {</span><span class="ctx">       setDeleted(true);</span><span class="ctx">       source.close(); // nothing more will come for this poll</span><span class="gap">…</span><span class="ctx">     return () =&gt; source.close(); // leaving the page closes the connection</span><span class="ctx">   }, [id, queryClient]);</span><span class="ctx"> </span><span class="del">-  return { connected, deleted };</span><span class="add">+  return { connected, deleted, viewers };</span><span class="ctx"> }</span></code></pre>
+<p><strong>Check:</strong> open the poll in three tabs: &quot;3 watching&quot;. Close one: &quot;2 watching&quot;.</p>
+<p>Phone demo on their own app: in Codespaces, <strong>Ports</strong> tab → right-click 5173 → <strong>Port visibility → Public</strong>; share the address with a neighbour, who votes from a phone.</p>
+<h3 id="4-00-bonus-demo-you-type-students-watch">4:00 Bonus demo (you type, students watch)</h3>
+<p>These are optional. Run them on your own Codespace with <code>git checkout step-5-bonus</code>, <code>bun install</code>, then <code>bun run dev</code>. Don't ask students to type them.</p>
+<p><strong>5.1 OpenAPI contract and Swagger UI.</strong> Say: &quot;Same API, written contract first: each route declares what it accepts and returns. The contract becomes documentation and a test page.&quot; Open <code>/api/ui</code>, try <code>POST /api/polls</code> with one option and show the 400. Open <code>/api/doc</code>: other tools generate clients in any language from this.</p>
+<p>Change <code>server/src/app.ts</code>:</p>
+<pre class="diff"><code><span class="del">-import { Hono } from &quot;hono&quot;;</span><span class="add">+import { OpenAPIHono } from &quot;@hono/zod-openapi&quot;;</span><span class="add">+import { swaggerUI } from &quot;@hono/swagger-ui&quot;;</span><span class="ctx"> import { logger } from &quot;hono/logger&quot;;</span><span class="ctx"> import { pollRoutes } from &quot;./routes&quot;;</span><span class="ctx"> </span><span class="ctx"> // The Hono app: every API route will live here.</span><span class="del">-export const app = new Hono();</span><span class="add">+// Bonus: OpenAPIHono is Hono plus OpenAPI support.</span><span class="add">+export const app = new OpenAPIHono();</span><span class="ctx"> </span><span class="ctx"> // Middleware: runs for every request and prints it in the terminal.</span><span class="ctx"> app.use(logger());</span><span class="gap">…</span><span class="ctx"> </span><span class="ctx"> // All poll routes, under /api: /api/polls, /api/polls/1, ...</span><span class="ctx"> app.route(&quot;/api&quot;, pollRoutes);</span><span class="add">+</span><span class="add">+// Bonus: the contract as an OpenAPI document, and Swagger UI to try it in the browser.</span><span class="add">+app.doc(&quot;/api/doc&quot;, { openapi: &quot;3.0.0&quot;, info: { title: &quot;Live Poll API&quot;, version: &quot;1.0.0&quot; } });</span><span class="add">+app.get(&quot;/api/ui&quot;, swaggerUI({ url: &quot;/api/doc&quot; }));</span></code></pre>
+<p>Replace the whole of <code>server/src/routes.ts</code> with:</p>
+<pre><code class="language-ts">import { OpenAPIHono, createRoute, z } from &quot;@hono/zod-openapi&quot;;
+import { streamSSE } from &quot;hono/streaming&quot;;
+import { publish, subscribe } from &quot;./events&quot;;
+import { createPoll, deletePoll, getPoll, listPolls, updatePoll, vote } from &quot;./polls&quot;;
+import { EditPoll, ErrorBody, IdParam, NewPoll, OkBody, PollDetail, PollSummary } from &quot;./schemas&quot;;
+
+// Bonus: the same API, written &quot;contract first&quot;. Each route first declares
+// what it accepts and returns (createRoute), then gets its handler.
+// Hono checks every request against the contract before the handler runs.
+
+const json = &lt;T extends z.ZodType&gt;(schema: T, description: string) =&gt; ({
+  content: { &quot;application/json&quot;: { schema } },
+  description,
+});
+
+// JSON has no Date type: send dates as ISO text, as the contract says.
+const withIsoDate = &lt;T extends { createdAt: Date }&gt;(row: T) =&gt; ({ ...row, createdAt: row.createdAt.toISOString() });
+
+export const pollRoutes = new OpenAPIHono({
+  // A request that breaks the contract gets a 400 with a readable message.
+  defaultHook: (result, c) =&gt; {
+    if (!result.success) return c.json({ error: z.prettifyError(result.error) }, 400);
+  },
+});
+
+// READ all
+pollRoutes.openapi(
+  createRoute({
+    method: &quot;get&quot;,
+    path: &quot;/polls&quot;,
+    tags: [&quot;Polls&quot;],
+    summary: &quot;List all polls, newest first&quot;,
+    responses: { 200: json(z.array(PollSummary), &quot;All polls&quot;) },
+  }),
+  async (c) =&gt; c.json((await listPolls()).map(withIsoDate), 200),
+);
+
+// READ one
+pollRoutes.openapi(
+  createRoute({
+    method: &quot;get&quot;,
+    path: &quot;/polls/{id}&quot;,
+    tags: [&quot;Polls&quot;],
+    summary: &quot;Get one poll with its vote counts&quot;,
+    request: { params: IdParam },
+    responses: { 200: json(PollDetail, &quot;The poll&quot;), 404: json(ErrorBody, &quot;Poll not found&quot;) },
+  }),
+  async (c) =&gt; {
+    const poll = await getPoll(c.req.valid(&quot;param&quot;).id);
+    if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);
+    return c.json(withIsoDate(poll), 200);
+  },
+);
+
+// CREATE
+pollRoutes.openapi(
+  createRoute({
+    method: &quot;post&quot;,
+    path: &quot;/polls&quot;,
+    tags: [&quot;Polls&quot;],
+    summary: &quot;Create a poll&quot;,
+    request: { body: { ...json(NewPoll, &quot;The new poll&quot;), required: true } },
+    responses: { 201: json(PollDetail, &quot;The created poll&quot;) },
+  }),
+  async (c) =&gt; {
+    const { question, options } = c.req.valid(&quot;json&quot;);
+    const poll = await createPoll(question, options);
+    return c.json(withIsoDate((await getPoll(poll.id))!), 201);
+  },
+);
+
+// CREATE a vote
+pollRoutes.openapi(
+  createRoute({
+    method: &quot;post&quot;,
+    path: &quot;/options/{id}/vote&quot;,
+    tags: [&quot;Polls&quot;],
+    summary: &quot;Vote for an option&quot;,
+    request: { params: IdParam },
+    responses: { 200: json(PollDetail, &quot;The poll with new counts&quot;), 404: json(ErrorBody, &quot;Option not found&quot;) },
+  }),
+  async (c) =&gt; {
+    const pollId = await vote(c.req.valid(&quot;param&quot;).id);
+    if (pollId === null) return c.json({ error: &quot;Option not found&quot; }, 404);
+
+    const poll = withIsoDate((await getPoll(pollId))!);
+    publish(pollId, &quot;update&quot;, poll);
+    return c.json(poll, 200);
+  },
+);
+
+// UPDATE
+pollRoutes.openapi(
+  createRoute({
+    method: &quot;patch&quot;,
+    path: &quot;/polls/{id}&quot;,
+    tags: [&quot;Polls&quot;],
+    summary: &quot;Change a poll's question&quot;,
+    request: { params: IdParam, body: { ...json(EditPoll, &quot;The new question&quot;), required: true } },
+    responses: { 200: json(PollDetail, &quot;The updated poll&quot;), 404: json(ErrorBody, &quot;Poll not found&quot;) },
+  }),
+  async (c) =&gt; {
+    const poll = await updatePoll(c.req.valid(&quot;param&quot;).id, c.req.valid(&quot;json&quot;).question);
+    if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);
+
+    const detail = withIsoDate((await getPoll(poll.id))!);
+    publish(poll.id, &quot;update&quot;, detail);
+    return c.json(detail, 200);
+  },
+);
+
+// DELETE
+pollRoutes.openapi(
+  createRoute({
+    method: &quot;delete&quot;,
+    path: &quot;/polls/{id}&quot;,
+    tags: [&quot;Polls&quot;],
+    summary: &quot;Delete a poll with its options and votes&quot;,
+    request: { params: IdParam },
+    responses: { 200: json(OkBody, &quot;Deleted&quot;), 404: json(ErrorBody, &quot;Poll not found&quot;) },
+  }),
+  async (c) =&gt; {
+    const id = c.req.valid(&quot;param&quot;).id;
+    if (!(await deletePoll(id))) return c.json({ error: &quot;Poll not found&quot; }, 404);
+
+    publish(id, &quot;deleted&quot;, { id });
+    return c.json({ ok: true }, 200);
+  },
+);
+
+// LIVE: Server-Sent Events (not part of the OpenAPI contract).
+pollRoutes.get(&quot;/polls/:id{[0-9]+}/stream&quot;, async (c) =&gt; {
+  const id = Number(c.req.param(&quot;id&quot;));
+  const poll = await getPoll(id);
+  if (!poll) return c.json({ error: &quot;Poll not found&quot; }, 404);
+
+  return streamSSE(c, async (stream) =&gt; {
+    // 1. Send the current counts straight away.
+    await stream.writeSSE({ event: &quot;update&quot;, data: JSON.stringify(poll) });
+
+    // 2. Then forward every event published for this poll.
+    const unsubscribe = subscribe(id, (event, data) =&gt; {
+      stream.writeSSE({ event, data: JSON.stringify(data) });
+    });
+    stream.onAbort(unsubscribe); // tab closed: stop sending
+
+    // 3. Keep the connection open. A ping every 15s stops proxies from closing it.
+    while (!stream.aborted) {
+      await stream.sleep(15_000);
+      await stream.write(&quot;: ping\n\n&quot;);
+    }
+  });
+});
+</code></pre>
+<p>New file <code>server/src/schemas.ts</code>:</p>
+<pre><code class="language-ts">import { z } from &quot;@hono/zod-openapi&quot;;
+
+// Bonus: the API contract. One Zod schema per shape of data.
+// Zod checks requests, TypeScript gets the types, and the same schemas
+// generate the OpenAPI document at /api/doc.
+
+export const PollSummary = z
+  .object({
+    id: z.number().openapi({ example: 1 }),
+    question: z.string().openapi({ example: &quot;Tabs or spaces?&quot; }),
+    createdAt: z.string().openapi({ example: &quot;2026-12-21T09:30:00.000Z&quot; }),
+  })
+  .openapi(&quot;PollSummary&quot;);
+
+export const OptionResult = z
+  .object({
+    id: z.number().openapi({ example: 1 }),
+    label: z.string().openapi({ example: &quot;Tabs&quot; }),
+    votes: z.number().openapi({ example: 12 }),
+  })
+  .openapi(&quot;OptionResult&quot;);
+
+export const PollDetail = PollSummary.extend({ options: z.array(OptionResult) }).openapi(&quot;PollDetail&quot;);
+
+export const NewPoll = z
+  .object({
+    question: z.string().trim().min(3).max(200).openapi({ example: &quot;Tabs or spaces?&quot; }),
+    options: z.array(z.string().trim().min(1).max(80)).min(2).max(6).openapi({ example: [&quot;Tabs&quot;, &quot;Spaces&quot;] }),
+  })
+  .openapi(&quot;NewPoll&quot;);
+
+export const EditPoll = z
+  .object({ question: z.string().trim().min(3).max(200).openapi({ example: &quot;Which tool do you like most?&quot; }) })
+  .openapi(&quot;EditPoll&quot;);
+
+export const IdParam = z.object({
+  id: z.coerce.number().int().positive().openapi({ param: { name: &quot;id&quot;, in: &quot;path&quot; }, example: 1 }),
+});
+
+export const ErrorBody = z.object({ error: z.string() }).openapi(&quot;Error&quot;);
+export const OkBody = z.object({ ok: z.boolean() }).openapi(&quot;Ok&quot;);
+</code></pre>
+<p><strong>5.2 Docker.</strong> Say: &quot;One command runs the whole app like production: Postgres plus one Bun server that also serves the built page.&quot; On a PC with Docker: <code>docker compose up --build</code>, then http://localhost:3000. Point out why the <code>Dockerfile</code> copies the package lists before the code.</p>
+<p>New file <code>.dockerignore</code>:</p>
+<pre><code class="language-text">node_modules
+**/node_modules
+**/dist
+server/data
+server/data.pid
+.env
+</code></pre>
+<p>New file <code>Dockerfile</code>:</p>
+<pre><code class="language-dockerfile"># Bonus: one image. It builds the React app, then Bun serves the API and the built page.
+FROM oven/bun:1
+WORKDIR /app
+
+# Copy the package lists first and install, so Docker caches this layer.
+# Changing code later does not reinstall every package.
+COPY package.json bun.lock ./
+COPY server/package.json server/
+COPY web/package.json web/
+RUN bun install --frozen-lockfile
+
+COPY . .
+RUN bun run build
+
+ENV NODE_ENV=production PORT=3000
+EXPOSE 3000
+WORKDIR /app/server
+# Create or update the tables, then start the server.
+CMD [&quot;sh&quot;, &quot;-c&quot;, &quot;bun x drizzle-kit push --force &amp;&amp; bun src/index.ts&quot;]
+</code></pre>
+<p>New file <code>docker-compose.yml</code>:</p>
+<pre><code class="language-yaml"># Bonus: run the whole app like production:  docker compose up --build
+# Then open http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: poll
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;pg_isready&quot;, &quot;-U&quot;, &quot;postgres&quot;]
+      interval: 2s
+      retries: 15
+
+  app:
+    build: .
+    ports:
+      - &quot;3000:3000&quot;
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/poll
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+</code></pre>
+<p>Change <code>server/src/index.ts</code>:</p>
+<pre class="diff"><code><span class="add">+import { serveStatic } from &quot;hono/bun&quot;;</span><span class="ctx"> import { app } from &quot;./app&quot;;</span><span class="ctx"> </span><span class="add">+// Bonus (Docker): in production the same server also serves the built React app.</span><span class="add">+if (process.env.NODE_ENV === &quot;production&quot;) {</span><span class="add">+  app.use(&quot;/*&quot;, serveStatic({ root: &quot;../web/dist&quot; }));</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> const port = Number(process.env.PORT ?? 3000);</span><span class="ctx"> console.log(`API running on http://localhost:${port}`);</span></code></pre>
+<h3 id="4-20-wrap-up">4:20 Wrap-up</h3>
+<p>What they built in 2 days: an API with full CRUD, a database, a React page, and live updates. Point to <code>docs/LIVE-POLL-FROM-SCRATCH.html</code> to read at home, and the bonus branch to explore. Collect feedback.</p>
+
+</main>
+</body>
+</html>

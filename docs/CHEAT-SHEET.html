@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Poll cheat sheet</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --paper: #ffffff; --ink: #1f1e1c; --quiet: #5e5c57; --rule: #e6e3dc;
+    --axis: #b3afa5; --accent: #2f6fdc; --accent-tint: #e8f0fc; --code-bg: #f3f1ec;
+    --add-bg: #e3f5e6; --add-ink: #1a6b2c; --del-bg: #fbe6e4; --del-ink: #a3261b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1b19; --paper: #242321; --ink: #ecebe7; --quiet: #a9a69f; --rule: #3a3935;
+      --axis: #6f6c66; --accent: #6b9cf0; --accent-tint: #23324a; --code-bg: #2e2d2a;
+      --add-bg: #1f3a25; --add-ink: #9be0aa; --del-bg: #43211e; --del-ink: #f2a59c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 860px; margin: 40px auto; padding: 48px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 12px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; margin: 2.6em 0 0.5em; padding-top: 0.6em; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
+  p, li { margin: 0.5em 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 0.88em/1.45 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code-bg);
+    padding: 0.1em 0.35em; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 0.84em; }
+  pre.diff code span { display: block; padding: 0 6px; margin: 0 -6px; white-space: pre; }
+  pre.diff .add { background: var(--add-bg); color: var(--add-ink); }
+  pre.diff .del { background: var(--del-bg); color: var(--del-ink); }
+  pre.diff .gap { color: var(--quiet); }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--rule); }
+  th { background: var(--code-bg); font-weight: 600; }
+  ul:has(> li > input[type=checkbox]) { list-style: none; padding-left: 0.4em; }
+  figure.diagram { margin: 1.5em 0; }
+  figure.diagram svg { width: 100%; height: auto; display: block; }
+  nav.toc { background: var(--code-bg); border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0.4em 0 0; columns: 2; column-gap: 24px; }
+  nav.toc li { margin: 0.2em 0; break-inside: avoid; }
+  @media (max-width: 720px) { main { margin: 0; padding: 24px 18px; border: 0; border-radius: 0; } nav.toc ol { columns: 1; } }
+  @media print { body { background: #fff; } main { border: 0; margin: 0; padding: 0; max-width: none; } h2 { break-before: page; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Live Poll cheat sheet</h1>
+<p>Everything you need during the workshop, on one page.</p>
+<nav class="toc"><strong>Contents</strong><ol><li><a href="#start-the-app">Start the app</a></li><li><a href="#commands">Commands</a></li><li><a href="#catch-up-to-a-checkpoint">Catch up to a checkpoint</a></li><li><a href="#where-things-live">Where things live</a></li><li><a href="#the-api">The API</a></li><li><a href="#code-patterns">Code patterns</a></li><li><a href="#tailwind-classes-you-will-use">Tailwind classes you will use</a></li><li><a href="#when-something-goes-wrong">When something goes wrong</a></li></ol></nav>
+<h2 id="start-the-app">Start the app</h2>
+<table>
+<thead>
+<tr><th>Where</th><th>Do this</th><th>Then open</th></tr>
+</thead>
+<tbody>
+<tr><td>Codespaces</td><td>Reopen your codespace, run <code>bun run dev</code></td><td>The tab for port 5173 (<strong>Ports</strong> tab if it did not open)</td></tr>
+<tr><td>Lab PC</td><td>Open the workshop folder in a terminal, run <code>bun run dev</code></td><td>http://localhost:5173</td></tr>
+</tbody>
+</table>
+<p>Stop the app: click the terminal, press <strong>Ctrl+C</strong>.</p>
+<h2 id="commands">Commands</h2>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bun run dev</code></td><td>Starts the API (port 3000) and the page (port 5173). Reloads on every save</td></tr>
+<tr><td><code>bun run db:push</code></td><td>Creates or updates the tables to match <code>server/src/db/schema.ts</code></td></tr>
+<tr><td><code>bun run db:seed</code></td><td>Adds a sample poll if there are none</td></tr>
+<tr><td><code>bun run db:setup</code></td><td>Both of the above</td></tr>
+<tr><td><code>bun server/src/db/playground.ts</code></td><td>Runs your test queries and prints the results</td></tr>
+<tr><td><code>bun install</code></td><td>Downloads packages. Run it after every <code>git checkout</code></td></tr>
+</tbody>
+</table>
+<p><strong>See the database (Codespaces):</strong> <strong>PostgreSQL</strong> icon (elephant) in the left bar → <strong>Add Connection</strong> → server <code>localhost</code>, port <code>5432</code>, user <code>postgres</code>, password <code>postgres</code>, database <code>poll</code>. Then right-click <strong>poll</strong> → <strong>New Query</strong>, write SQL, click <strong>Run</strong>.</p>
+<p><strong>Lab PC rule:</strong> stop <code>bun run dev</code> before <code>db:push</code>, <code>db:seed</code>, <code>db:setup</code> or the playground. The lab PC database allows one program at a time, and will tell you if you forget.</p>
+<h2 id="catch-up-to-a-checkpoint">Catch up to a checkpoint</h2>
+<pre><code class="language-bash"># Ctrl+C to stop the app, then:
+git add -A &amp;&amp; git commit -m &quot;My work&quot;   # optional: keep your work
+git checkout step-3-crud                # the checkpoint you need
+bun install                             # packages differ between checkpoints
+bun run db:setup                        # from step 2 on
+bun run dev
+</code></pre>
+<table>
+<thead>
+<tr><th>Branch</th><th>Ends with</th></tr>
+</thead>
+<tbody>
+<tr><td><code>step-0-start</code></td><td>Starting point</td></tr>
+<tr><td><code>step-1-setup</code></td><td>API status on the page, hello by name</td></tr>
+<tr><td><code>step-2-database</code></td><td>Tables, queries, API: list, get, create, vote</td></tr>
+<tr><td><code>step-3-crud</code></td><td>Full CRUD on the page</td></tr>
+<tr><td><code>step-4-realtime</code></td><td>Live updates, &quot;watching&quot; count</td></tr>
+<tr><td><code>step-5-bonus</code></td><td>OpenAPI + Swagger UI, Docker</td></tr>
+</tbody>
+</table>
+<h2 id="where-things-live">Where things live</h2>
+<table>
+<thead>
+<tr><th>File</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>server/src/app.ts</code></td><td>The Hono app, middleware, small routes</td></tr>
+<tr><td><code>server/src/routes.ts</code></td><td>Poll routes: <code>GET</code>, <code>POST</code>, <code>PATCH</code>, <code>DELETE</code>, live stream</td></tr>
+<tr><td><code>server/src/polls.ts</code></td><td>Every database query (Create, Read, Update, Delete)</td></tr>
+<tr><td><code>server/src/db/schema.ts</code></td><td>The tables</td></tr>
+<tr><td><code>server/src/events.ts</code></td><td>Who is watching which poll (live updates)</td></tr>
+<tr><td><code>server/requests.http</code></td><td>Ready-made API requests (click <strong>Send Request</strong>)</td></tr>
+<tr><td><code>web/src/App.tsx</code></td><td>The page: list view or poll view</td></tr>
+<tr><td><code>web/src/lib/api.ts</code></td><td>Functions that call the API</td></tr>
+<tr><td><code>web/src/components/</code></td><td><code>CreatePoll</code>, <code>PollList</code>, <code>PollView</code>, and <code>ui/</code> building blocks</td></tr>
+<tr><td><code>web/src/lib/useLivePoll.ts</code></td><td>The live connection</td></tr>
+</tbody>
+</table>
+<h2 id="the-api">The API</h2>
+<table>
+<thead>
+<tr><th>Method and path</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /api/polls</code></td><td>List polls</td></tr>
+<tr><td><code>GET /api/polls/1</code></td><td>One poll with vote counts</td></tr>
+<tr><td><code>POST /api/polls</code></td><td>Create: <code>{ &quot;question&quot;: &quot;...&quot;, &quot;options&quot;: [&quot;A&quot;, &quot;B&quot;] }</code></td></tr>
+<tr><td><code>PATCH /api/polls/1</code></td><td>Update: <code>{ &quot;question&quot;: &quot;...&quot; }</code></td></tr>
+<tr><td><code>DELETE /api/polls/1</code></td><td>Delete</td></tr>
+<tr><td><code>POST /api/options/1/vote</code></td><td>Vote for option 1</td></tr>
+<tr><td><code>GET /api/polls/1/stream</code></td><td>Live events (Server-Sent Events)</td></tr>
+</tbody>
+</table>
+<p>Open any <code>GET</code> in the browser: http://localhost:5173/api/polls</p>
+<h2 id="code-patterns">Code patterns</h2>
+<p><strong>A Hono route</strong> (server)</p>
+<pre><code class="language-ts">pollRoutes.get(&quot;/polls/:id{[0-9]+}&quot;, async (c) =&gt; {
+  const id = Number(c.req.param(&quot;id&quot;));   // from the path
+  const body = await c.req.json();         // from the request body (POST, PATCH)
+  return c.json({ id }, 200);              // answer with JSON and a status code
+});
+</code></pre>
+<p><strong>Drizzle queries</strong> (server, in <code>polls.ts</code>)</p>
+<pre><code class="language-ts">await db.select().from(polls).where(eq(polls.id, id));                 // read
+await db.insert(polls).values({ question }).returning();               // create
+await db.update(polls).set({ question }).where(eq(polls.id, id));      // update
+await db.delete(polls).where(eq(polls.id, id));                        // delete
+</code></pre>
+<p><strong>Check input with Zod</strong> (server)</p>
+<pre><code class="language-ts">const result = NewPoll.safeParse(await c.req.json());
+if (!result.success) return c.json({ error: z.prettifyError(result.error) }, 400);
+</code></pre>
+<p><strong>Read data with React Query</strong> (page)</p>
+<pre><code class="language-tsx">const { data, isPending, error } = useQuery({ queryKey: [&quot;polls&quot;], queryFn: api.listPolls });
+</code></pre>
+<p><strong>Change data with React Query</strong> (page)</p>
+<pre><code class="language-tsx">const create = useMutation({
+  mutationFn: () =&gt; api.createPoll(question, options),
+  onSuccess: () =&gt; queryClient.invalidateQueries({ queryKey: [&quot;polls&quot;] }), // refetch the list
+});
+// later: create.mutate()
+</code></pre>
+<p><strong>Listen to live events</strong> (page)</p>
+<pre><code class="language-ts">const source = new EventSource(`/api/polls/${id}/stream`);
+source.addEventListener(&quot;update&quot;, (e) =&gt; console.log(JSON.parse(e.data)));
+</code></pre>
+<h2 id="tailwind-classes-you-will-use">Tailwind classes you will use</h2>
+<p><code>p-4</code> padding · <code>mt-4</code> margin top · <code>gap-2</code> space between · <code>flex</code> side by side · <code>text-sm</code> / <code>text-3xl</code> size · <code>font-bold</code> · <code>text-slate-500</code> grey text · <code>bg-emerald-500</code> green background · <code>rounded-md</code> round corners · <code>w-40</code> width</p>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<table>
+<thead>
+<tr><th>You see</th><th>Do this</th></tr>
+</thead>
+<tbody>
+<tr><td>Page is blank or shows an error</td><td>Look at the terminal running <code>bun run dev</code> for the red error</td></tr>
+<tr><td>Codespaces page shows &quot;HTTP ERROR 502&quot; while <code>bun run dev</code> is running</td><td><strong>Ports</strong> tab → right-click port 5173 → <strong>Stop Forwarding Port</strong>, then <strong>Forward a Port</strong> → 5173, and open it again</td></tr>
+<tr><td><code>relation &quot;polls&quot; does not exist</code></td><td>Stop the app, run <code>bun run db:setup</code>, start again</td></tr>
+<tr><td>&quot;The database is in use by another program&quot;</td><td>Stop <code>bun run dev</code> (Ctrl+C) first, then run your command</td></tr>
+<tr><td><code>Port 3000 is in use</code></td><td>Another terminal is running the app: close it</td></tr>
+<tr><td>Live dot stays grey</td><td>Refresh the page</td></tr>
+<tr><td>Codespace stopped after a break</td><td>Reopen it, run <code>bun run dev</code>. Your code and data are kept</td></tr>
+<tr><td>Poll ids jump (1, then 34)</td><td>Normal for the lab PC database after a restart</td></tr>
+<tr><td>Totally lost</td><td>Catch up to the checkpoint (above)</td></tr>
+</tbody>
+</table>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Poll from scratch</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --paper: #ffffff; --ink: #1f1e1c; --quiet: #5e5c57; --rule: #e6e3dc;
+    --axis: #b3afa5; --accent: #2f6fdc; --accent-tint: #e8f0fc; --code-bg: #f3f1ec;
+    --add-bg: #e3f5e6; --add-ink: #1a6b2c; --del-bg: #fbe6e4; --del-ink: #a3261b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1b19; --paper: #242321; --ink: #ecebe7; --quiet: #a9a69f; --rule: #3a3935;
+      --axis: #6f6c66; --accent: #6b9cf0; --accent-tint: #23324a; --code-bg: #2e2d2a;
+      --add-bg: #1f3a25; --add-ink: #9be0aa; --del-bg: #43211e; --del-ink: #f2a59c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 860px; margin: 40px auto; padding: 48px 56px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 12px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; margin: 2.6em 0 0.5em; padding-top: 0.6em; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.1rem; margin: 1.8em 0 0.4em; }
+  p, li { margin: 0.5em 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 0.88em/1.45 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code-bg);
+    padding: 0.1em 0.35em; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 0.84em; }
+  pre.diff code span { display: block; padding: 0 6px; margin: 0 -6px; white-space: pre; }
+  pre.diff .add { background: var(--add-bg); color: var(--add-ink); }
+  pre.diff .del { background: var(--del-bg); color: var(--del-ink); }
+  pre.diff .gap { color: var(--quiet); }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--rule); }
+  th { background: var(--code-bg); font-weight: 600; }
+  ul:has(> li > input[type=checkbox]) { list-style: none; padding-left: 0.4em; }
+  figure.diagram { margin: 1.5em 0; }
+  figure.diagram svg { width: 100%; height: auto; display: block; }
+  nav.toc { background: var(--code-bg); border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0.4em 0 0; columns: 2; column-gap: 24px; }
+  nav.toc li { margin: 0.2em 0; break-inside: avoid; }
+  @media (max-width: 720px) { main { margin: 0; padding: 24px 18px; border: 0; border-radius: 0; } nav.toc ol { columns: 1; } }
+  @media print { body { background: #fff; } main { border: 0; margin: 0; padding: 0; max-width: none; } h2 { break-before: page; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Live Poll from scratch</h1>
+<p>A beginner's guide to every part of the workshop app, in the order it is built.</p>
+<nav class="toc"><strong>Contents</strong><ol><li><a href="#1-the-big-picture">1. The big picture</a></li><li><a href="#2-bun-from-scratch">2. Bun from scratch</a></li><li><a href="#3-project-layout">3. Project layout</a></li><li><a href="#4-the-server-with-hono">4. The server with Hono</a></li><li><a href="#5-the-database-postgres-pglite-and-drizzle">5. The database: Postgres, PGlite and Drizzle</a></li><li><a href="#6-crud-queries-in-polls-ts">6. CRUD queries in polls.ts</a></li><li><a href="#7-checking-input-with-zod">7. Checking input with Zod</a></li><li><a href="#8-the-page-vite-react-react-query-tailwind">8. The page: Vite, React, React Query, Tailwind</a></li><li><a href="#9-real-time-with-server-sent-events">9. Real-time with Server-Sent Events</a></li><li><a href="#10-bonus-openapi-docker-and-codespaces">10. Bonus: OpenAPI, Docker and Codespaces</a></li><li><a href="#11-running-it-problems-and-glossary">11. Running it, problems and glossary</a></li></ol></nav>
+<h2 id="1-the-big-picture">1. The big picture</h2>
+<p>Live Poll lets anyone create, edit and delete polls, vote, and watch the bars move in every open browser at the same moment. It is four programs talking in a chain, all written in TypeScript.</p>
+<figure class="diagram">
+<svg viewBox="0 0 760 212" role="img" aria-label="The page talks only to Vite; only the API talks to the database" font-size="13">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--axis)"/></marker></defs>
+  <text x="24" y="34" font-size="15" font-weight="600" fill="var(--ink)">The page talks only to Vite; only the API talks to the database</text>
+  <g fill="none" stroke="var(--axis)" stroke-width="1.25">
+    <path d="M176 92H208" marker-end="url(#arrow)"/><path d="M208 112H176" marker-end="url(#arrow)"/>
+    <path d="M364 92H396" marker-end="url(#arrow)"/><path d="M396 112H364" marker-end="url(#arrow)"/>
+    <path d="M552 92H584" marker-end="url(#arrow)"/><path d="M584 112H552" marker-end="url(#arrow)"/>
+  </g>
+  <rect x="24" y="64" width="148" height="72" rx="8" fill="none" stroke="var(--axis)" stroke-width="1.25"/>
+  <rect x="212" y="64" width="148" height="72" rx="8" fill="none" stroke="var(--axis)" stroke-width="1.25"/>
+  <rect x="400" y="64" width="148" height="72" rx="8" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2"/>
+  <rect x="588" y="64" width="148" height="72" rx="8" fill="none" stroke="var(--axis)" stroke-width="1.25"/>
+  <g text-anchor="middle">
+    <text x="98" y="88" font-weight="600" fill="var(--ink)">Browser</text>
+    <text x="98" y="108" font-size="11.5" fill="var(--quiet)">React page</text>
+    <text x="98" y="124" font-size="11.5" fill="var(--quiet)">web/src</text>
+    <text x="286" y="88" font-weight="600" fill="var(--ink)">Vite dev server</text>
+    <text x="286" y="108" font-size="11.5" fill="var(--quiet)">port 5173</text>
+    <text x="286" y="124" font-size="11.5" fill="var(--quiet)">forwards /api</text>
+    <text x="474" y="88" font-weight="600" fill="var(--ink)">Hono API on Bun</text>
+    <text x="474" y="108" font-size="11.5" fill="var(--ink)">port 3000</text>
+    <text x="474" y="124" font-size="11.5" fill="var(--ink)">server/src</text>
+    <text x="662" y="88" font-weight="600" fill="var(--ink)">Postgres</text>
+    <text x="662" y="108" font-size="11.5" fill="var(--quiet)">PGlite or a server</text>
+    <text x="662" y="124" font-size="11.5" fill="var(--quiet)">3 tables</text>
+  </g>
+  <g fill="none" stroke="var(--axis)" stroke-width="1.25">
+    <path d="M24 162H56" marker-end="url(#arrow)"/><path d="M56 186H24" marker-end="url(#arrow)"/>
+  </g>
+  <text x="68" y="166" font-size="11.5" fill="var(--quiet)">request: a vote, a new poll, or a read</text>
+  <text x="68" y="190" font-size="11.5" fill="var(--quiet)">reply; for an open poll the API keeps pushing new counts down the same path (SSE)</text>
+</svg>
+</figure>
+<p>Requests run left to right and replies come back the same way. The browser never reaches the database directly: every change goes through the API's checks.</p>
+<table>
+<thead>
+<tr><th>Part</th><th>What it does</th><th>Runs on</th><th>Folder</th></tr>
+</thead>
+<tbody>
+<tr><td>React page</td><td>Shows polls, sends changes</td><td>The browser, port 5173</td><td><code>web/</code></td></tr>
+<tr><td>Vite dev server</td><td>Serves the page, forwards <code>/api</code> calls</td><td>Your PC or Codespace, port 5173</td><td><code>web/vite.config.ts</code></td></tr>
+<tr><td>Hono API</td><td>Checks requests, talks to the database, pushes live updates</td><td>Bun, port 3000</td><td><code>server/</code></td></tr>
+<tr><td>Postgres</td><td>Stores polls, options and votes</td><td>PGlite in <code>server/data</code>, or a real server</td><td><code>server/src/db/</code></td></tr>
+</tbody>
+</table>
+<h3 id="how-one-vote-travels">How one vote travels</h3>
+<ol>
+<li>A student clicks <strong>Bun</strong> on a poll. React sends <code>POST /api/options/3/vote</code>.</li>
+<li>Vite sees the path starts with <code>/api</code> and forwards it to Hono on port 3000.</li>
+<li>Hono matches the route. <code>{[0-9]+}</code> makes sure the id is a number.</li>
+<li><code>polls.ts</code> inserts one row into the <code>votes</code> table, then reads the new counts.</li>
+<li>Hono replies to the voter with the new counts, and publishes an <code>update</code> event.</li>
+<li>Every other browser with that poll open receives the event on its live connection. React redraws the bars.</li>
+</ol>
+<h3 id="what-gets-built-when">What gets built when</h3>
+<table>
+<thead>
+<tr><th>Session</th><th>Branch at the end</th><th>Adds</th></tr>
+</thead>
+<tbody>
+<tr><td>Start</td><td><code>step-0-start</code></td><td>Empty Hono server, blank React page, ready-made UI pieces</td></tr>
+<tr><td>Day 1 AM</td><td><code>step-1-setup</code></td><td>JSON routes, logger, the page showing the API status</td></tr>
+<tr><td>Day 1 PM</td><td><code>step-2-database</code></td><td>Tables, queries, API: list, get, create, vote</td></tr>
+<tr><td>Day 2 AM</td><td><code>step-3-crud</code></td><td>The page: list, open, vote, create, edit, delete</td></tr>
+<tr><td>Day 2 PM</td><td><code>step-4-realtime</code></td><td>Live updates with Server-Sent Events</td></tr>
+<tr><td>Bonus</td><td><code>step-5-bonus</code> (= <code>main</code>)</td><td>OpenAPI contract and Swagger UI, Docker</td></tr>
+</tbody>
+</table>
+<h2 id="2-bun-from-scratch">2. Bun from scratch</h2>
+<p>Bun is one program that runs JavaScript and TypeScript outside the browser. It replaces four tools you would otherwise install and connect yourself.</p>
+<p>A browser can run JavaScript, but a server needs something on the computer to run it. For years that was Node.js. Bun does the same job, and adds the extras built in.</p>
+<table>
+<thead>
+<tr><th>Job</th><th>Old way</th><th>With Bun</th></tr>
+</thead>
+<tbody>
+<tr><td>Run a JavaScript file</td><td><code>node app.js</code></td><td><code>bun app.js</code></td></tr>
+<tr><td>Run a TypeScript file</td><td>Install <code>ts-node</code> or compile with <code>tsc</code> first</td><td><code>bun app.ts</code>, nothing to set up</td></tr>
+<tr><td>Install packages</td><td><code>npm install</code></td><td><code>bun install</code> (much faster)</td></tr>
+<tr><td>Restart when code changes</td><td>Install <code>nodemon</code></td><td><code>bun --watch app.ts</code></td></tr>
+<tr><td>Run a web server</td><td>Install Express</td><td><code>export default { fetch }</code> in a file</td></tr>
+</tbody>
+</table>
+<h3 id="why-it-suits-a-workshop">Why it suits a workshop</h3>
+<ul>
+<li><strong>One install.</strong> Lab PCs need only Bun. No Node, no npm, no Postgres.</li>
+<li><strong>TypeScript just runs.</strong> Students never see a compile step.</li>
+<li><strong>Fast installs.</strong> <code>bun install</code> downloads all of this project's packages in about a minute.</li>
+</ul>
+<h3 id="the-bun-commands-you-will-use">The Bun commands you will use</h3>
+<table>
+<thead>
+<tr><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bun install</code></td><td>Reads <code>package.json</code>, downloads every package into <code>node_modules</code></td></tr>
+<tr><td><code>bun run dev</code></td><td>Runs the script named <code>dev</code> in <code>package.json</code></td></tr>
+<tr><td><code>bun src/index.ts</code></td><td>Runs one TypeScript file directly</td></tr>
+<tr><td><code>bun --watch src/index.ts</code></td><td>Runs it, and restarts on every save</td></tr>
+<tr><td><code>bun --version</code></td><td>Shows the installed version (this project uses 1.4)</td></tr>
+</tbody>
+</table>
+<p>Install Bun on Windows: <code>powershell -c &quot;irm bun.sh/install.ps1 | iex&quot;</code>. In Codespaces it is already installed.</p>
+<h2 id="3-project-layout">3. Project layout</h2>
+<p>The project is one folder holding two smaller projects: <code>server</code> (the API) and <code>web</code> (the React page). This setup is called a monorepo with workspaces.</p>
+<pre><code>live-poll/
+  package.json          the root: lists the two workspaces, holds the main scripts
+  bun.lock              exact package versions, so every PC installs the same ones
+  server/               the API (Hono + Drizzle)
+    src/app.ts          the Hono app
+    src/routes.ts       poll routes
+    src/polls.ts        every database query
+    src/events.ts       who is watching which poll
+    src/db/             schema, connection, seed, playground
+    drizzle.config.ts   settings for db:push
+    requests.http       ready-made API requests
+    data/               the PGlite database (lab PC only, not in git)
+  web/                  the React page (Vite + Tailwind)
+    src/App.tsx         list view or poll view
+    src/lib/api.ts      functions that call the API
+    src/components/     CreatePoll, PollList, PollView, ui/
+  docs/                 cheat sheet, workshop script, this guide
+  .devcontainer/        Codespaces setup
+</code></pre>
+<h3 id="what-a-workspace-gives-you">What a workspace gives you</h3>
+<ul>
+<li><strong>One install.</strong> <code>bun install</code> at the root installs packages for both projects into one <code>node_modules</code>.</li>
+<li><strong>One command.</strong> <code>bun run dev</code> starts both projects' <code>dev</code> scripts side by side.</li>
+<li><strong>Same packages on every branch.</strong> All checkpoints share one package list, so nobody reinstalls when switching.</li>
+</ul>
+<h3 id="the-scripts-in-the-root-package-json">The scripts in the root package.json</h3>
+<table>
+<thead>
+<tr><th>Script</th><th>What it runs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bun run dev</code></td><td>Starts the API and the page, both reloading on save</td></tr>
+<tr><td><code>bun run db:push</code></td><td>Creates or updates the tables to match <code>schema.ts</code></td></tr>
+<tr><td><code>bun run db:seed</code></td><td>Adds one sample poll if there are none</td></tr>
+<tr><td><code>bun run db:setup</code></td><td><code>db:push</code>, then <code>db:seed</code></td></tr>
+<tr><td><code>bun run build</code></td><td>Builds the page into <code>web/dist</code> for production</td></tr>
+<tr><td><code>bun run typecheck</code></td><td>Checks types in both projects without running them</td></tr>
+</tbody>
+</table>
+<h2 id="4-the-server-with-hono">4. The server with Hono</h2>
+<p>Hono is a small web framework: you list routes, and for each route you write a function that takes a request and returns a response. It plays the role Express plays in older tutorials, but uses the browser's own <code>Request</code> and <code>Response</code> objects.</p>
+<h3 id="server-src-index-ts-start-the-server">server/src/index.ts: start the server</h3>
+<pre><code class="language-ts">const port = Number(process.env.PORT ?? 3000);
+export default { port, fetch: app.fetch, idleTimeout: 60 };
+</code></pre>
+<p>That is the whole server. When Bun runs a file whose default export has a <code>fetch</code> function, Bun starts a web server and calls <code>fetch</code> for every request. <code>idleTimeout: 60</code> is added on Day 2 PM: it keeps live connections open longer than Bun's 10-second default.</p>
+<h3 id="server-src-app-ts-the-app">server/src/app.ts: the app</h3>
+<pre><code class="language-ts">export const app = new Hono();
+app.use(logger());
+app.get(&quot;/api/health&quot;, (c) =&gt; c.json({ ok: true, time: new Date().toISOString() }));
+app.get(&quot;/api/hello/:name&quot;, (c) =&gt; c.json({ message: `Hello ${c.req.param(&quot;name&quot;)}` }));
+app.route(&quot;/api&quot;, pollRoutes);
+</code></pre>
+<ul>
+<li><code>app.use(logger())</code> is middleware: it runs for every request and prints lines like <code>--&gt; GET /api/polls 200 20ms</code>.</li>
+<li><code>app.get(path, handler)</code> adds a route. The handler gets <code>c</code>, the context, which holds the request and has helpers such as <code>c.json()</code>.</li>
+<li><code>:name</code> is a path parameter, read with <code>c.req.param(&quot;name&quot;)</code>.</li>
+<li><code>app.route(&quot;/api&quot;, pollRoutes)</code> mounts every poll route from <code>routes.ts</code> under <code>/api</code>.</li>
+</ul>
+<h3 id="the-poll-routes-server-src-routes-ts">The poll routes (server/src/routes.ts)</h3>
+<table>
+<thead>
+<tr><th>Method and path</th><th>CRUD</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GET /api/polls</code></td><td>Read</td><td>Lists all polls, newest first</td></tr>
+<tr><td><code>GET /api/polls/:id</code></td><td>Read</td><td>One poll with its vote counts</td></tr>
+<tr><td><code>POST /api/polls</code></td><td>Create</td><td>Creates a poll from a question and 2 to 6 options</td></tr>
+<tr><td><code>POST /api/options/:id/vote</code></td><td>Create</td><td>Adds one vote</td></tr>
+<tr><td><code>PATCH /api/polls/:id</code></td><td>Update</td><td>Changes the question</td></tr>
+<tr><td><code>DELETE /api/polls/:id</code></td><td>Delete</td><td>Deletes the poll, its options and its votes</td></tr>
+<tr><td><code>GET /api/polls/:id/stream</code></td><td>Live</td><td>The live connection (section 9)</td></tr>
+</tbody>
+</table>
+<p>Each path writes the id as <code>:id{[0-9]+}</code>: the route only matches numbers, so <code>/api/polls/abc</code> is a 404 without any extra code. Every handler has the same shape: read the input, call a function from <code>polls.ts</code>, answer with <code>c.json(data, status)</code>.</p>
+<h3 id="hot-reload">Hot reload</h3>
+<p><code>bun --watch src/index.ts</code> restarts the server on every save. Change the health message, save, refresh <code>/api/health</code>: the new text is there within a second.</p>
+<h2 id="5-the-database-postgres-pglite-and-drizzle">5. The database: Postgres, PGlite and Drizzle</h2>
+<p>The app stores everything in Postgres, in three tables. Drizzle lets you describe those tables in TypeScript and query them with type checking.</p>
+<h3 id="postgres-or-pglite-chosen-automatically">Postgres or PGlite: chosen automatically</h3>
+<p><code>server/src/db/connect.ts</code> (a provided file) looks for an environment variable called <code>DATABASE_URL</code>.</p>
+<table>
+<thead>
+<tr><th><code>DATABASE_URL</code></th><th>Database used</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Set</td><td>A real Postgres server</td><td>Codespaces (<code>localhost:5432</code>), Docker</td></tr>
+<tr><td>Not set</td><td>PGlite: real Postgres compiled to WebAssembly, running inside Bun</td><td>The folder <code>server/data</code>, on lab PCs</td></tr>
+</tbody>
+</table>
+<p>The SQL and the Drizzle code are identical either way. This is why lab PCs need nothing but Bun.</p>
+<p><strong>One program at a time on PGlite.</strong> Two programs opening the <code>server/data</code> folder at once corrupt it. The provided <code>server/src/db/guard.ts</code> stops the second one with the message &quot;The database is in use by another program&quot;. Stop <code>bun run dev</code> before <code>db:push</code>, <code>db:seed</code> or the playground on a lab PC. Real Postgres in Codespaces has no such limit.</p>
+<h3 id="the-three-tables-server-src-db-schema-ts">The three tables (server/src/db/schema.ts)</h3>
+<table>
+<thead>
+<tr><th>Table</th><th>Columns</th><th>Linked to</th></tr>
+</thead>
+<tbody>
+<tr><td><code>polls</code></td><td><code>id</code>, <code>question</code>, <code>created_at</code></td><td>—</td></tr>
+<tr><td><code>options</code></td><td><code>id</code>, <code>poll_id</code>, <code>label</code></td><td><code>poll_id</code> → <code>polls.id</code></td></tr>
+<tr><td><code>votes</code></td><td><code>id</code>, <code>option_id</code>, <code>created_at</code></td><td><code>option_id</code> → <code>options.id</code></td></tr>
+</tbody>
+</table>
+<p>Each vote is one row, so a count of rows gives the result. <code>onDelete: &quot;cascade&quot;</code> means deleting a poll also deletes its options and their votes, which keeps Delete to one line of code.</p>
+<h3 id="db-push-from-typescript-to-tables">db:push: from TypeScript to tables</h3>
+<p><code>bun run db:push</code> reads <code>schema.ts</code>, looks at the database, and runs whatever SQL makes the two match: <code>CREATE TABLE</code> the first time, <code>ALTER TABLE</code> after a change. Run it again with nothing changed and it says <code>No changes detected</code>.</p>
+<p>Production teams usually save each change as a migration file instead, so every server applies the same steps in the same order. For learning, <code>db:push</code> keeps the focus on the tables themselves.</p>
+<h3 id="connecting-server-src-db-index-ts">Connecting (server/src/db/index.ts)</h3>
+<pre><code class="language-ts">export const db = connect(schema);
+</code></pre>
+<p>One <code>db</code> object for the whole app. Every query imports it.</p>
+<h3 id="trying-queries">Trying queries</h3>
+<ul>
+<li><code>bun server/src/db/playground.ts</code> runs a few queries and prints the results. Change a query and run it again.</li>
+<li><code>bun run db:seed</code> adds a sample poll to an empty database. It is safe to run twice.</li>
+<li><code>bun run --cwd server db:studio</code> opens Drizzle Studio, a browser view of the tables (needs internet).</li>
+<li>Clean start on a lab PC: stop the app, delete <code>server/data</code>, run <code>bun run db:setup</code>.</li>
+</ul>
+<h2 id="6-crud-queries-in-polls-ts">6. CRUD queries in polls.ts</h2>
+<p>Every database call in the app lives in one file, <code>server/src/polls.ts</code>. Routes call these functions and never write queries themselves, which keeps routes short and the database code in one place.</p>
+<table>
+<thead>
+<tr><th>Function</th><th>CRUD</th><th>Does</th><th>Returns</th></tr>
+</thead>
+<tbody>
+<tr><td><code>listPolls()</code></td><td>Read</td><td>All polls, newest first</td><td>An array of polls</td></tr>
+<tr><td><code>getPoll(id)</code></td><td>Read</td><td>One poll and the votes per option</td><td>The poll with its options, or <code>null</code></td></tr>
+<tr><td><code>createPoll(question, labels)</code></td><td>Create</td><td>Saves a poll and its options together</td><td>The new poll</td></tr>
+<tr><td><code>vote(optionId)</code></td><td>Create</td><td>Adds one row to <code>votes</code></td><td>The poll id, or <code>null</code></td></tr>
+<tr><td><code>updatePoll(id, question)</code></td><td>Update</td><td>Changes the question</td><td>The updated poll, or <code>null</code></td></tr>
+<tr><td><code>deletePoll(id)</code></td><td>Delete</td><td>Removes the poll (options and votes follow)</td><td><code>true</code> if something was deleted</td></tr>
+</tbody>
+</table>
+<h3 id="the-four-drizzle-shapes">The four Drizzle shapes</h3>
+<pre><code class="language-ts">await db.select().from(polls).where(eq(polls.id, id));                  // Read
+await db.insert(polls).values({ question }).returning();                // Create
+await db.update(polls).set({ question }).where(eq(polls.id, id));       // Update
+await db.delete(polls).where(eq(polls.id, id));                         // Delete
+</code></pre>
+<p><code>.returning()</code> hands back the rows that were written, so we know the new <code>id</code> or whether anything matched.</p>
+<h3 id="counting-votes-in-one-query">Counting votes in one query</h3>
+<pre><code class="language-ts">db.select({ id: options.id, label: options.label, votes: count(votes.id) })
+  .from(options)
+  .leftJoin(votes, eq(votes.optionId, options.id))
+  .where(eq(options.pollId, id))
+  .groupBy(options.id)
+  .orderBy(options.id);
+</code></pre>
+<p>Read it like SQL: take the options of this poll, attach each one's votes, group by option, count. The join is a LEFT JOIN so an option with zero votes still appears, with a count of 0. A plain JOIN would drop it, and the bar would vanish.</p>
+<h3 id="why-createpoll-uses-a-transaction">Why createPoll uses a transaction</h3>
+<pre><code class="language-ts">return db.transaction(async (tx) =&gt; {
+  const [poll] = await tx.insert(polls).values({ question }).returning();
+  await tx.insert(options).values(labels.map((label) =&gt; ({ pollId: poll.id, label })));
+  return poll;
+});
+</code></pre>
+<p>Creating a poll takes two inserts. Without a transaction, a failure in the second would leave a poll with no options. Inside a transaction, either both inserts are saved or neither is.</p>
+<h2 id="7-checking-input-with-zod">7. Checking input with Zod</h2>
+<p>The API must not trust what it receives. Zod describes what valid data looks like and checks it.</p>
+<pre><code class="language-ts">const NewPoll = z.object({
+  question: z.string().trim().min(3).max(200),
+  options: z.array(z.string().trim().min(1).max(80)).min(2).max(6),
+});
+
+const result = NewPoll.safeParse(await c.req.json());
+if (!result.success) return c.json({ error: z.prettifyError(result.error) }, 400);
+</code></pre>
+<p>This says: a question of 3 to 200 characters, and 2 to 6 options of 1 to 80 characters each. <code>safeParse</code> never throws: it returns either the clean data (<code>result.data</code>) or the problems. <code>z.prettifyError</code> turns the problems into a readable message, for example:</p>
+<pre><code>✖ Too small: expected array to have &gt;=2 items
+  → at options
+</code></pre>
+<p>The page shows that message in red under the form. <code>PATCH</code> uses a second schema, <code>EditPoll</code>, with just the question.</p>
+<h2 id="8-the-page-vite-react-react-query-tailwind">8. The page: Vite, React, React Query, Tailwind</h2>
+<p>The page is a React app. Vite serves it during development, React Query talks to the API, and Tailwind styles it with classes written straight in the markup.</p>
+<h3 id="vite-the-dev-server">Vite: the dev server</h3>
+<p>Vite turns the <code>.tsx</code> files into something the browser understands, and reloads the page the instant you save. Two settings in <code>web/vite.config.ts</code> matter:</p>
+<ul>
+<li><code>proxy: { &quot;/api&quot;: &quot;http://localhost:3000&quot; }</code>: any request to <code>/api/...</code> is forwarded to the Bun server. The browser only ever talks to port 5173, so there are no CORS errors.</li>
+<li><code>allowedHosts: [&quot;.app.github.dev&quot;]</code>: lets the page open on Codespaces web addresses.</li>
+</ul>
+<h3 id="app-tsx-a-tiny-router">App.tsx: a tiny router</h3>
+<p>The open poll lives in the part of the address after <code>#</code>, for example <code>localhost:5173/#/poll/3</code>. With no <code>#/poll/...</code> the page shows the create form and the poll list. With one, it shows that poll. Poll links can be shared, and the browser's back button works.</p>
+<h3 id="web-src-lib-api-ts-calling-the-api">web/src/lib/api.ts: calling the API</h3>
+<p>One <code>request</code> function does the fetch, reads the JSON, and throws an <code>Error</code> with the server's message on a 4xx or 5xx reply. Then one line per API call:</p>
+<table>
+<thead>
+<tr><th>Function</th><th>Request</th></tr>
+</thead>
+<tbody>
+<tr><td><code>api.listPolls()</code></td><td><code>GET /api/polls</code></td></tr>
+<tr><td><code>api.getPoll(id)</code></td><td><code>GET /api/polls/:id</code></td></tr>
+<tr><td><code>api.createPoll(question, options)</code></td><td><code>POST /api/polls</code></td></tr>
+<tr><td><code>api.vote(optionId)</code></td><td><code>POST /api/options/:id/vote</code></td></tr>
+<tr><td><code>api.updatePoll(id, question)</code></td><td><code>PATCH /api/polls/:id</code></td></tr>
+<tr><td><code>api.deletePoll(id)</code></td><td><code>DELETE /api/polls/:id</code></td></tr>
+</tbody>
+</table>
+<p>The <code>Poll</code> and <code>PollSummary</code> types describe what the server sends, so the editor autocompletes <code>poll.options</code> and <code>option.votes</code>.</p>
+<h3 id="react-query-reading-with-usequery">React Query: reading with useQuery</h3>
+<pre><code class="language-ts">const { data, isPending, error } = useQuery({ queryKey: [&quot;polls&quot;], queryFn: api.listPolls });
+</code></pre>
+<p><code>queryKey</code> is the name of this data in the cache. React Query fetches it once, stores it, and hands back <code>isPending</code> and <code>error</code> for the loading and error states. <code>main.tsx</code> creates one <code>QueryClient</code> for the whole app.</p>
+<h3 id="changing-data-with-usemutation">Changing data with useMutation</h3>
+<p>After a change, the cached data must be updated. The app uses both ways:</p>
+<table>
+<thead>
+<tr><th>Where</th><th>After success</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CreatePoll.tsx</code></td><td><code>invalidateQueries([&quot;polls&quot;])</code>: marks the list stale, so it refetches</td><td>The new poll must appear in the list</td></tr>
+<tr><td><code>PollView.tsx</code> vote</td><td><code>setQueryData([&quot;poll&quot;, id], updated)</code>: writes the reply into the cache</td><td>The server already replied with the new counts</td></tr>
+<tr><td><code>PollView.tsx</code> edit</td><td>Both: the new poll into the cache, and the list refetched</td><td>The list shows the question too</td></tr>
+<tr><td><code>PollView.tsx</code> delete</td><td><code>invalidateQueries([&quot;polls&quot;])</code>, then back to the list</td><td>The poll must disappear from the list</td></tr>
+</tbody>
+</table>
+<h3 id="the-components">The components</h3>
+<table>
+<thead>
+<tr><th>File</th><th>Shows</th></tr>
+</thead>
+<tbody>
+<tr><td><code>components/CreatePoll.tsx</code></td><td>The form: question, 2 to 6 options, Create</td></tr>
+<tr><td><code>components/PollList.tsx</code></td><td>All polls as clickable rows</td></tr>
+<tr><td><code>components/PollView.tsx</code></td><td>One poll: vote buttons and bars, Edit, Delete, live status</td></tr>
+<tr><td><code>components/ui/button.tsx</code>, <code>card.tsx</code>, <code>input.tsx</code></td><td>Small building blocks, provided in the starter</td></tr>
+</tbody>
+</table>
+<h3 id="tailwind-and-shadcn-ui">Tailwind and shadcn/ui</h3>
+<p>Tailwind gives one class per style: <code>rounded-md</code> rounds corners, <code>bg-slate-900</code> sets a dark background, <code>p-6</code> adds padding. <code>web/src/index.css</code> is a single line: <code>@import &quot;tailwindcss&quot;;</code>.</p>
+<p>The files in <code>components/ui/</code> follow the shadcn/ui style: components you copy into your project instead of installing, so you own and can change the code. <code>lib/utils.ts</code> holds <code>cn()</code>, which merges Tailwind classes so a later class wins.</p>
+<h2 id="9-real-time-with-server-sent-events">9. Real-time with Server-Sent Events</h2>
+<p>Each open poll page keeps one HTTP request open, and the server writes a new message down it whenever the poll changes. This is Server-Sent Events (SSE).</p>
+<h3 id="three-ways-to-get-live-data">Three ways to get live data</h3>
+<table>
+<thead>
+<tr><th>Way</th><th>How it works</th><th>Trade-off</th></tr>
+</thead>
+<tbody>
+<tr><td>Polling</td><td>The page asks &quot;anything new?&quot; every few seconds</td><td>Simple, but slow to update and wasteful</td></tr>
+<tr><td>Server-Sent Events</td><td>The page opens one request; the server keeps writing to it</td><td>One direction only (server to page); plain HTTP; reconnects on its own</td></tr>
+<tr><td>WebSockets</td><td>A two-way channel</td><td>Needed for chat or games; more to set up</td></tr>
+</tbody>
+</table>
+<p>Changes flow one way, from server to pages, so SSE fits. Votes and edits still go up as normal requests.</p>
+<h3 id="what-travels-on-the-wire">What travels on the wire</h3>
+<p>An SSE reply is plain text. Each message is an event name and a line of data, ended by a blank line:</p>
+<pre><code>event: update
+data: {&quot;id&quot;:1,&quot;question&quot;:&quot;Which part...&quot;,&quot;options&quot;:[...]}
+
+event: viewers
+data: 3
+
+: ping
+</code></pre>
+<p>See it live: <code>curl -N localhost:3000/api/polls/1/stream</code>, then vote in the browser.</p>
+<h3 id="the-events">The events</h3>
+<table>
+<thead>
+<tr><th>Event</th><th>Sent when</th><th>The page</th></tr>
+</thead>
+<tbody>
+<tr><td><code>update</code></td><td>On connect, and after a vote or an edit</td><td>Writes the poll into the cache, so the bars and title redraw</td></tr>
+<tr><td><code>deleted</code></td><td>After a delete</td><td>Shows &quot;This poll was deleted&quot;</td></tr>
+<tr><td><code>viewers</code></td><td>Someone opens or leaves the poll</td><td>Shows &quot;3 watching&quot;</td></tr>
+</tbody>
+</table>
+<h3 id="server-src-events-ts-who-is-listening">server/src/events.ts: who is listening</h3>
+<p>A map from poll id to the listeners watching it. <code>subscribe(pollId, listener)</code> adds one and returns a function that removes it. <code>publish(pollId, event, data)</code> calls every listener of that poll.</p>
+<p>With two servers, each would have its own map, so a vote on server A would never reach watchers on server B. The real-world fix is Postgres LISTEN/NOTIFY or Redis.</p>
+<h3 id="the-stream-route">The stream route</h3>
+<ol>
+<li>Look up the poll; answer 404 if it does not exist.</li>
+<li><code>streamSSE</code> opens the stream and sends the current counts as the first <code>update</code>.</li>
+<li>Subscribe to the poll; every published event is written to this stream.</li>
+<li>When the tab closes, <code>onAbort</code> unsubscribes.</li>
+<li>Every 15 seconds, write a <code>: ping</code> comment so proxies do not close a quiet connection.</li>
+</ol>
+<p>The vote, <code>PATCH</code> and <code>DELETE</code> routes each call <code>publish</code> after saving.</p>
+<h3 id="web-src-lib-uselivepoll-ts-the-page-side">web/src/lib/useLivePoll.ts: the page side</h3>
+<pre><code class="language-ts">const source = new EventSource(`/api/polls/${id}/stream`);
+source.addEventListener(&quot;update&quot;, (e) =&gt; {
+  queryClient.setQueryData([&quot;poll&quot;, id], JSON.parse(e.data));
+});
+</code></pre>
+<p><code>EventSource</code> is built into every browser and reconnects by itself. Each <code>update</code> is written into the same React Query cache entry that <code>PollView</code> already reads, so the drawing code did not change at all to become live. The hook returns <code>connected</code> (the green &quot;Live&quot; dot), <code>deleted</code> and <code>viewers</code>.</p>
+<h2 id="10-bonus-openapi-docker-and-codespaces">10. Bonus: OpenAPI, Docker and Codespaces</h2>
+<p>These are demos at the end of Day 2, on the <code>step-5-bonus</code> branch. Students do not type them.</p>
+<h3 id="openapi-contract-and-swagger-ui">OpenAPI contract and Swagger UI</h3>
+<p>The same API, written contract first with <code>@hono/zod-openapi</code>. Each route first declares its method, path, input and every possible response (<code>createRoute</code>), then gets its handler. Hono checks every request against the contract before the handler runs, so handlers hold only the logic.</p>
+<p>The schemas in <code>server/src/schemas.ts</code> then produce:</p>
+<ul>
+<li><code>/api/doc</code>: the contract as an OpenAPI JSON document. Other tools generate API clients from it in any language.</li>
+<li><code>/api/ui</code>: Swagger UI, a page that lists every route and lets you send real requests.</li>
+</ul>
+<p>The page needs no change: the API's answers are the same.</p>
+<h3 id="docker">Docker</h3>
+<p><code>docker compose up --build</code>, then open http://localhost:3000. There is no Vite here: one Bun server serves both the API and the built page.</p>
+<p>The <code>Dockerfile</code>, step by step:</p>
+<ol>
+<li>Start from the official Bun image.</li>
+<li>Copy only the package lists, then run <code>bun install</code>.</li>
+<li>Copy the rest of the code and run <code>bun run build</code>.</li>
+<li>On start: <code>drizzle-kit push</code> creates the tables, then the server starts with <code>NODE_ENV=production</code>.</li>
+</ol>
+<p>Step 2 comes before step 3 on purpose. Docker caches each step, and package lists change far less often than code, so a code change rebuilds in seconds. <code>docker-compose.yml</code> adds Postgres with a health check and starts the app only once the database answers.</p>
+<h3 id="codespaces-devcontainer">Codespaces (.devcontainer/)</h3>
+<p><code>devcontainer.json</code> tells GitHub how to build each student's machine. <code>.devcontainer/docker-compose.yml</code> starts two containers: <code>app</code> (the code, Node, Bun, VS Code in the browser) and <code>db</code> (Postgres 16, at <code>localhost:5432</code>).</p>
+<ul>
+<li><code>DATABASE_URL</code> is set, so the app uses real Postgres instead of PGlite.</li>
+<li><code>updateContentCommand: bun install</code> installs packages before the editor opens.</li>
+<li>Ports 5173 and 3000 are forwarded; 5173 opens in a browser tab.</li>
+<li>The database is kept in a volume, so it survives the Codespace stopping.</li>
+</ul>
+<h2 id="11-running-it-problems-and-glossary">11. Running it, problems and glossary</h2>
+<h3 id="run-it">Run it</h3>
+<table>
+<thead>
+<tr><th>Where</th><th>Commands</th><th>Open</th></tr>
+</thead>
+<tbody>
+<tr><td>Codespaces</td><td><code>bun run dev</code> (from step 2: <code>bun run db:setup</code> once)</td><td>The tab that opens for port 5173</td></tr>
+<tr><td>Lab PC (Bun only)</td><td><code>bun run dev</code> (from step 2: <code>bun run db:setup</code> once, with the app stopped)</td><td>http://localhost:5173</td></tr>
+<tr><td>Docker (bonus)</td><td><code>docker compose up --build</code></td><td>http://localhost:3000</td></tr>
+</tbody>
+</table>
+<h3 id="common-problems">Common problems</h3>
+<table>
+<thead>
+<tr><th>Problem</th><th>Fix</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bun: command not found</code></td><td>Use Codespaces, or install Bun (section 2)</td></tr>
+<tr><td>Port 3000 or 5173 in use</td><td>Close the other terminal running <code>bun run dev</code></td></tr>
+<tr><td>Codespaces page shows &quot;HTTP ERROR 502&quot; while <code>bun run dev</code> is running</td><td><strong>Ports</strong> tab → right-click port 5173 → <strong>Stop Forwarding Port</strong>, then <strong>Forward a Port</strong> → 5173, and open it again</td></tr>
+<tr><td><code>relation &quot;polls&quot; does not exist</code></td><td>Run <code>bun run db:setup</code></td></tr>
+<tr><td>&quot;The database is in use by another program&quot;</td><td>Stop <code>bun run dev</code>, run the command, start again</td></tr>
+<tr><td>Want an empty database</td><td>Lab PC: delete <code>server/data</code>. Then <code>bun run db:setup</code></td></tr>
+<tr><td>Student is lost</td><td>Catch up: <code>git checkout step-N-...</code>, <code>bun install</code>, then <code>bun run db:setup</code></td></tr>
+<tr><td>Live dot stays grey</td><td>Refresh the page</td></tr>
+<tr><td>Poll ids jump (1, then 34)</td><td>Normal for PGlite after a restart: Postgres reserves ids in batches</td></tr>
+</tbody>
+</table>
+<h3 id="glossary">Glossary</h3>
+<table>
+<thead>
+<tr><th>Word</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td>API</td><td>The set of web addresses a program answers, and what each returns</td></tr>
+<tr><td>Route</td><td>One method and path, such as <code>GET /api/polls</code>, plus the code that answers it</td></tr>
+<tr><td>Handler</td><td>The function that runs for a route</td></tr>
+<tr><td>Middleware</td><td>Code that runs for every request, such as the logger</td></tr>
+<tr><td>JSON</td><td>The text format the API sends and receives</td></tr>
+<tr><td>CRUD</td><td>Create, Read, Update, Delete: the four things you do with stored data</td></tr>
+<tr><td>Proxy</td><td>A server that forwards requests; Vite forwards <code>/api</code> to Bun</td></tr>
+<tr><td>CORS</td><td>The browser rule that blocks calls to another port or site; the proxy avoids it</td></tr>
+<tr><td>ORM</td><td>A library that turns code into database queries; Drizzle is one</td></tr>
+<tr><td>db:push</td><td>Makes the database tables match <code>schema.ts</code></td></tr>
+<tr><td>Seed</td><td>Sample data added to an empty database</td></tr>
+<tr><td>Transaction</td><td>A group of database changes saved all together or not at all</td></tr>
+<tr><td>Foreign key</td><td>A column that points at a row in another table</td></tr>
+<tr><td>Validation</td><td>Checking input before using it; Zod does it here</td></tr>
+<tr><td>Cache</td><td>A saved copy of data, so it does not have to be fetched again</td></tr>
+<tr><td>SSE</td><td>Server-Sent Events: the server pushes messages down one open request</td></tr>
+<tr><td>Pub/sub</td><td>Publish/subscribe: senders publish events, subscribers receive them</td></tr>
+<tr><td>OpenAPI</td><td>A standard JSON format that describes an API (bonus)</td></tr>
+<tr><td>Container</td><td>A packaged, ready-to-run setup of an operating system and programs (bonus)</td></tr>
+</tbody>
+</table>
+
+</main>
+</body>
+</html>
