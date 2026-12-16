@@ -1,9 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 
 export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
+  const queryClient = useQueryClient();
   const { data: poll, isPending, error } = useQuery({ queryKey: ["poll", id], queryFn: () => api.getPoll(id) });
+
+  // useMutation: send a change to the server. The server answers a vote
+  // with the new counts, so we put them straight into the cache.
+  const vote = useMutation({
+    mutationFn: api.vote,
+    onSuccess: (updated) => queryClient.setQueryData(["poll", id], updated),
+  });
 
   if (isPending) return <Card>Loading...</Card>;
   if (error) return <Card className="text-red-600">{error.message}</Card>;
@@ -19,7 +28,9 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
           const percent = total ? Math.round((option.votes / total) * 100) : 0;
           return (
             <li key={option.id} className="flex items-center gap-3">
-              <span className="w-40 shrink-0 font-medium">{option.label}</span>
+              <Button variant="outline" className="w-40 shrink-0" disabled={vote.isPending} onClick={() => vote.mutate(option.id)}>
+                {option.label}
+              </Button>
               <div className="h-6 flex-1 overflow-hidden rounded bg-slate-100">
                 <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${percent}%` }} />
               </div>
