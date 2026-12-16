@@ -44,3 +44,9 @@ export async function vote(optionId: number) {
   await db.insert(votes).values({ optionId });
   return option.pollId;
 }
+
+// UPDATE: change a poll's question. Returns the updated poll, or null if it does not exist.
+export async function updatePoll(id: number, question: string) {
+  const [poll] = await db.update(polls).set({ question }).where(eq(polls.id, id)).returning();
+  return poll ?? null;
+}

@@ -21,3 +21,9 @@ Content-Type: application/json
 
 ### Vote for option 1
 POST http://localhost:3000/api/options/1/vote
+
+### Change the question of poll 1
+PATCH http://localhost:3000/api/polls/1
+Content-Type: application/json
+
+{ "question": "Which tool do you like most?" }

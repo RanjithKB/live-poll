@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
   const queryClient = useQueryClient();
@@ -14,6 +16,18 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
     onSuccess: (updated) => queryClient.setQueryData(["poll", id], updated),
   });
 
+  // Edit the question: show a form, save it, put the answer in the cache.
+  const [editing, setEditing] = useState(false);
+  const [question, setQuestion] = useState("");
+  const update = useMutation({
+    mutationFn: () => api.updatePoll(id, question),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["poll", id], updated);
+      queryClient.invalidateQueries({ queryKey: ["polls"] }); // the list shows the question too
+      setEditing(false);
+    },
+  });
+
   if (isPending) return <Card>Loading...</Card>;
   if (error) return <Card className="text-red-600">{error.message}</Card>;
 
@@ -22,7 +36,35 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
   return (
     <Card>
       <button className="mb-4 text-sm text-slate-500 hover:underline" onClick={onBack}>Back to polls</button>
-      <CardTitle>{poll.question}</CardTitle>
+
+      {editing ? (
+        <form
+          className="mb-4 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            update.mutate();
+          }}
+        >
+          <Input value={question} onChange={(e) => setQuestion(e.target.value)} />
+          <Button type="submit" disabled={update.isPending}>Save</Button>
+          <Button type="button" variant="outline" onClick={() => setEditing(false)}>Cancel</Button>
+        </form>
+      ) : (
+        <div className="mb-4 flex items-start justify-between gap-2">
+          <CardTitle className="mb-0">{poll.question}</CardTitle>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setQuestion(poll.question);
+              setEditing(true);
+            }}
+          >
+            Edit
+          </Button>
+        </div>
+      )}
+      {update.error && <p className="mb-4 whitespace-pre-line text-sm text-red-600">{update.error.message}</p>}
+
       <ul className="space-y-3">
         {poll.options.map((option) => {
           const percent = total ? Math.round((option.votes / total) * 100) : 0;

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { createPoll, getPoll, listPolls, vote } from "./polls";
+import { createPoll, getPoll, listPolls, updatePoll, vote } from "./polls";
 
 export const pollRoutes = new Hono();
 
@@ -36,4 +36,19 @@ pollRoutes.post("/options/:id{[0-9]+}/vote", async (c) => {
   const pollId = await vote(Number(c.req.param("id")));
   if (pollId === null) return c.json({ error: "Option not found" }, 404);
   return c.json(await getPoll(pollId));
+});
+
+// What an edit must look like: just a new question.
+const EditPoll = z.object({
+  question: z.string().trim().min(3).max(200),
+});
+
+// UPDATE a poll's question.
+pollRoutes.patch("/polls/:id{[0-9]+}", async (c) => {
+  const result = EditPoll.safeParse(await c.req.json());
+  if (!result.success) return c.json({ error: z.prettifyError(result.error) }, 400);
+
+  const poll = await updatePoll(Number(c.req.param("id")), result.data.question);
+  if (!poll) return c.json({ error: "Poll not found" }, 404);
+  return c.json(await getPoll(poll.id));
 });
