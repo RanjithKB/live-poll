@@ -1,0 +1,16 @@
+{
+  "name": "live-poll",
+  "private": true,
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "bun run --parallel --filter '*' dev",
+    "db:push": "bun run --cwd server db:push",
+    "db:seed": "bun run --cwd server db:seed",
+    "db:setup": "bun run --cwd server db:push && bun run --cwd server db:seed",
+    "build": "bun run --filter web build",
+    "typecheck": "cd web && tsc -p . && tsc -p ../server"
+  }
+}
