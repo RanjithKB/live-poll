@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
   const queryClient = useQueryClient();
   const { data: poll, isPending, error } = useQuery({ queryKey: ["poll", id], queryFn: () => api.getPoll(id) });
-  const { connected } = useLivePoll(id); // live updates from the server
+  const { connected, deleted } = useLivePoll(id); // live updates from the server
 
   // useMutation: send a change to the server. The server answers a vote
   // with the new counts, so we put them straight into the cache.
@@ -39,6 +39,14 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
     },
   });
 
+  if (deleted) {
+    return (
+      <Card>
+        <p className="mb-4">This poll was deleted.</p>
+        <Button variant="outline" onClick={onBack}>Back to polls</Button>
+      </Card>
+    );
+  }
   if (isPending) return <Card>Loading...</Card>;
   if (error) return <Card className="text-red-600">{error.message}</Card>;
 

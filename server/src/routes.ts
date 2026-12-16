@@ -55,13 +55,19 @@ pollRoutes.patch("/polls/:id{[0-9]+}", async (c) => {
 
   const poll = await updatePoll(Number(c.req.param("id")), result.data.question);
   if (!poll) return c.json({ error: "Poll not found" }, 404);
-  return c.json(await getPoll(poll.id));
+
+  const detail = await getPoll(poll.id);
+  publish(poll.id, "update", detail); // everyone sees the new question
+  return c.json(detail);
 });
 
 // DELETE a poll, with its options and votes.
 pollRoutes.delete("/polls/:id{[0-9]+}", async (c) => {
-  const deleted = await deletePoll(Number(c.req.param("id")));
+  const id = Number(c.req.param("id"));
+  const deleted = await deletePoll(id);
   if (!deleted) return c.json({ error: "Poll not found" }, 404);
+
+  publish(id, "deleted", { id }); // pages showing this poll can say so
   return c.json({ ok: true });
 });
 
