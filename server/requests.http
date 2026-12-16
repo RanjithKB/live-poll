@@ -27,3 +27,6 @@ PATCH http://localhost:3000/api/polls/1
 Content-Type: application/json
 
 { "question": "Which tool do you like most?" }
+
+### Delete poll 2
+DELETE http://localhost:3000/api/polls/2

@@ -50,3 +50,10 @@ export async function updatePoll(id: number, question: string) {
   const [poll] = await db.update(polls).set({ question }).where(eq(polls.id, id)).returning();
   return poll ?? null;
 }
+
+// DELETE: remove a poll. Its options and votes go too (onDelete: "cascade").
+// Returns true if a poll was deleted.
+export async function deletePoll(id: number) {
+  const deleted = await db.delete(polls).where(eq(polls.id, id)).returning();
+  return deleted.length > 0;
+}
