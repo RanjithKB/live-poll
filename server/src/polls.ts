@@ -26,3 +26,13 @@ export async function getPoll(id: number) {
 
   return { ...poll, options: results };
 }
+
+// CREATE: a poll and its options.
+// The transaction saves both or neither: never a poll without options.
+export async function createPoll(question: string, labels: string[]) {
+  return db.transaction(async (tx) => {
+    const [poll] = await tx.insert(polls).values({ question }).returning();
+    await tx.insert(options).values(labels.map((label) => ({ pollId: poll.id, label })));
+    return poll;
+  });
+}
