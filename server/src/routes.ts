@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { createPoll, getPoll, listPolls, updatePoll, vote } from "./polls";
+import { createPoll, deletePoll, getPoll, listPolls, updatePoll, vote } from "./polls";
 
 export const pollRoutes = new Hono();
 
@@ -51,4 +51,11 @@ pollRoutes.patch("/polls/:id{[0-9]+}", async (c) => {
   const poll = await updatePoll(Number(c.req.param("id")), result.data.question);
   if (!poll) return c.json({ error: "Poll not found" }, 404);
   return c.json(await getPoll(poll.id));
+});
+
+// DELETE a poll, with its options and votes.
+pollRoutes.delete("/polls/:id{[0-9]+}", async (c) => {
+  const deleted = await deletePoll(Number(c.req.param("id")));
+  if (!deleted) return c.json({ error: "Poll not found" }, 404);
+  return c.json({ ok: true });
 });

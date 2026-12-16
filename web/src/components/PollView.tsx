@@ -28,6 +28,15 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
     },
   });
 
+  // Delete the poll, then go back to the list (which must refetch).
+  const remove = useMutation({
+    mutationFn: () => api.deletePoll(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["polls"] });
+      onBack();
+    },
+  });
+
   if (isPending) return <Card>Loading...</Card>;
   if (error) return <Card className="text-red-600">{error.message}</Card>;
 
@@ -52,15 +61,26 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
       ) : (
         <div className="mb-4 flex items-start justify-between gap-2">
           <CardTitle className="mb-0">{poll.question}</CardTitle>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setQuestion(poll.question);
-              setEditing(true);
-            }}
-          >
-            Edit
-          </Button>
+          <div className="flex shrink-0 gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setQuestion(poll.question);
+                setEditing(true);
+              }}
+            >
+              Edit
+            </Button>
+            <Button
+              variant="outline"
+              disabled={remove.isPending}
+              onClick={() => {
+                if (confirm("Delete this poll and all its votes?")) remove.mutate();
+              }}
+            >
+              Delete
+            </Button>
+          </div>
         </div>
       )}
       {update.error && <p className="mb-4 whitespace-pre-line text-sm text-red-600">{update.error.message}</p>}

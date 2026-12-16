@@ -22,4 +22,5 @@ export const api = {
   createPoll: (question: string, options: string[]) => request<Poll>("/polls", "POST", { question, options }),
   vote: (optionId: number) => request<Poll>(`/options/${optionId}/vote`, "POST"),
   updatePoll: (id: number, question: string) => request<Poll>(`/polls/${id}`, "PATCH", { question }),
+  deletePoll: (id: number) => request<{ ok: boolean }>(`/polls/${id}`, "DELETE"),
 };
