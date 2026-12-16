@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useLivePoll } from "@/lib/useLivePoll";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,7 @@ import { Input } from "@/components/ui/input";
 export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
   const queryClient = useQueryClient();
   const { data: poll, isPending, error } = useQuery({ queryKey: ["poll", id], queryFn: () => api.getPoll(id) });
+  const { connected } = useLivePoll(id); // live updates from the server
 
   // useMutation: send a change to the server. The server answers a vote
   // with the new counts, so we put them straight into the cache.
@@ -101,7 +103,10 @@ export function PollView({ id, onBack }: { id: number; onBack: () => void }) {
           );
         })}
       </ul>
-      <p className="mt-4 text-sm text-slate-500">{total} {total === 1 ? "vote" : "votes"}</p>
+      <p className="mt-4 flex items-center gap-2 text-sm text-slate-500">
+        <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500" : "bg-slate-300"}`} />
+        {connected ? "Live" : "Connecting..."} · {total} {total === 1 ? "vote" : "votes"}
+      </p>
     </Card>
   );
 }
