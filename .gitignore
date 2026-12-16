@@ -4,3 +4,4 @@ dist
 data/
 *.log
 data.pid
+docs/
