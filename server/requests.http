@@ -1,0 +1,20 @@
+# Try the API from VS Code: install the "REST Client" extension
+# (Codespaces has it), then click "Send Request" above a request.
+
+### List all polls
+GET http://localhost:3000/api/polls
+
+### One poll with its vote counts
+GET http://localhost:3000/api/polls/1
+
+### Create a poll
+POST http://localhost:3000/api/polls
+Content-Type: application/json
+
+{ "question": "Tabs or spaces?", "options": ["Tabs", "Spaces"] }
+
+### A bad poll: only one option, so the answer is 400
+POST http://localhost:3000/api/polls
+Content-Type: application/json
+
+{ "question": "Tabs or spaces?", "options": ["Tabs"] }
