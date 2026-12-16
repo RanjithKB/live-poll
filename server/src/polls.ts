@@ -1,0 +1,28 @@
+import { count, desc, eq } from "drizzle-orm";
+import { db } from "./db";
+import { options, polls, votes } from "./db/schema";
+
+// All database work lives in this file. Routes call these functions;
+// they never write queries themselves.
+
+// READ: all polls, newest first.
+export async function listPolls() {
+  return db.select().from(polls).orderBy(desc(polls.createdAt));
+}
+
+// READ: one poll with the vote count of each option, or null if it does not exist.
+export async function getPoll(id: number) {
+  const [poll] = await db.select().from(polls).where(eq(polls.id, id));
+  if (!poll) return null;
+
+  // LEFT JOIN keeps options with no votes yet (their count is 0).
+  const results = await db
+    .select({ id: options.id, label: options.label, votes: count(votes.id) })
+    .from(options)
+    .leftJoin(votes, eq(votes.optionId, options.id))
+    .where(eq(options.pollId, id))
+    .groupBy(options.id)
+    .orderBy(options.id);
+
+  return { ...poll, options: results };
+}
