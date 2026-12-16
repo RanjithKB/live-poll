@@ -8,6 +8,7 @@ import type { Poll } from "./api";
 export function useLivePoll(id: number) {
   const queryClient = useQueryClient();
   const [connected, setConnected] = useState(false);
+  const [deleted, setDeleted] = useState(false);
 
   useEffect(() => {
     // EventSource is built into every browser and reconnects by itself.
@@ -17,8 +18,13 @@ export function useLivePoll(id: number) {
     source.addEventListener("update", (e) => {
       queryClient.setQueryData(["poll", id], JSON.parse(e.data) as Poll);
     });
+    source.addEventListener("deleted", () => {
+      setDeleted(true);
+      source.close(); // nothing more will come for this poll
+      queryClient.invalidateQueries({ queryKey: ["polls"] });
+    });
     return () => source.close(); // leaving the page closes the connection
   }, [id, queryClient]);
 
-  return { connected };
+  return { connected, deleted };
 }
