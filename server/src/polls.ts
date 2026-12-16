@@ -36,3 +36,11 @@ export async function createPoll(question: string, labels: string[]) {
     return poll;
   });
 }
+
+// CREATE: one vote. Returns the poll id, or null if the option does not exist.
+export async function vote(optionId: number) {
+  const [option] = await db.select().from(options).where(eq(options.id, optionId));
+  if (!option) return null;
+  await db.insert(votes).values({ optionId });
+  return option.pollId;
+}

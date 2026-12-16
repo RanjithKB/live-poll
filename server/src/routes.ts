@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { createPoll, getPoll, listPolls } from "./polls";
+import { createPoll, getPoll, listPolls, vote } from "./polls";
 
 export const pollRoutes = new Hono();
 
@@ -29,4 +29,11 @@ pollRoutes.post("/polls", async (c) => {
 
   const poll = await createPoll(result.data.question, result.data.options);
   return c.json(await getPoll(poll.id), 201);
+});
+
+// CREATE a vote for one option. Answers with the poll and its new counts.
+pollRoutes.post("/options/:id{[0-9]+}/vote", async (c) => {
+  const pollId = await vote(Number(c.req.param("id")));
+  if (pollId === null) return c.json({ error: "Option not found" }, 404);
+  return c.json(await getPoll(pollId));
 });

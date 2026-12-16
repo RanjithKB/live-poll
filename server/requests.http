@@ -18,3 +18,6 @@ POST http://localhost:3000/api/polls
 Content-Type: application/json
 
 { "question": "Tabs or spaces?", "options": ["Tabs"] }
+
+### Vote for option 1
+POST http://localhost:3000/api/options/1/vote
